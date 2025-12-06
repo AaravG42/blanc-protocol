@@ -1,0 +1,652 @@
+{
+  "address": "0xf6FaeC97FbFe37a2A4A063bC811c0C00D5993067",
+  "abi": [
+    {
+      "inputs": [],
+      "stateMutability": "nonpayable",
+      "type": "constructor"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "user",
+          "type": "address"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint256",
+          "name": "amount",
+          "type": "uint256"
+        },
+        {
+          "indexed": false,
+          "internalType": "string",
+          "name": "bondType",
+          "type": "string"
+        }
+      ],
+      "name": "BondDeposited",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "user",
+          "type": "address"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint256",
+          "name": "amount",
+          "type": "uint256"
+        }
+      ],
+      "name": "BondReturned",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "user",
+          "type": "address"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint256",
+          "name": "amount",
+          "type": "uint256"
+        },
+        {
+          "indexed": false,
+          "internalType": "string",
+          "name": "reason",
+          "type": "string"
+        }
+      ],
+      "name": "BondSlashed",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "uint256",
+          "name": "disputeId",
+          "type": "uint256"
+        },
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "disputer",
+          "type": "address"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint32",
+          "name": "epochId",
+          "type": "uint32"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint256",
+          "name": "amount",
+          "type": "uint256"
+        }
+      ],
+      "name": "DisputeBondCreated",
+      "type": "event"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "name": "batcherBonds",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "blancCore",
+      "outputs": [
+        {
+          "internalType": "address",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "depositBatcherBond",
+      "outputs": [],
+      "stateMutability": "payable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint32",
+          "name": "epochId",
+          "type": "uint32"
+        }
+      ],
+      "name": "depositDisputeBond",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "payable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "name": "disputeBonds",
+      "outputs": [
+        {
+          "internalType": "address",
+          "name": "disputer",
+          "type": "address"
+        },
+        {
+          "internalType": "uint32",
+          "name": "epochId",
+          "type": "uint32"
+        },
+        {
+          "internalType": "uint256",
+          "name": "amount",
+          "type": "uint256"
+        },
+        {
+          "internalType": "bool",
+          "name": "resolved",
+          "type": "bool"
+        },
+        {
+          "internalType": "bool",
+          "name": "slashed",
+          "type": "bool"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "disputeCounter",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "disputeManager",
+      "outputs": [
+        {
+          "internalType": "address",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "name": "disputerBonds",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "batcher",
+          "type": "address"
+        }
+      ],
+      "name": "getBatcherBond",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "disputeId",
+          "type": "uint256"
+        }
+      ],
+      "name": "getDisputeBond",
+      "outputs": [
+        {
+          "internalType": "address",
+          "name": "disputer",
+          "type": "address"
+        },
+        {
+          "internalType": "uint32",
+          "name": "epochId",
+          "type": "uint32"
+        },
+        {
+          "internalType": "uint256",
+          "name": "amount",
+          "type": "uint256"
+        },
+        {
+          "internalType": "bool",
+          "name": "resolved",
+          "type": "bool"
+        },
+        {
+          "internalType": "bool",
+          "name": "slashed",
+          "type": "bool"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "oracleManager",
+      "outputs": [
+        {
+          "internalType": "address",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "owner",
+      "outputs": [
+        {
+          "internalType": "address",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "disputeId",
+          "type": "uint256"
+        },
+        {
+          "internalType": "uint256",
+          "name": "reward",
+          "type": "uint256"
+        }
+      ],
+      "name": "returnDisputeBond",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "_blancCore",
+          "type": "address"
+        }
+      ],
+      "name": "setBLANCCore",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "_disputeManager",
+          "type": "address"
+        }
+      ],
+      "name": "setDisputeManager",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "_oracleManager",
+          "type": "address"
+        }
+      ],
+      "name": "setOracleManager",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "batcher",
+          "type": "address"
+        },
+        {
+          "internalType": "uint256",
+          "name": "amount",
+          "type": "uint256"
+        },
+        {
+          "internalType": "address",
+          "name": "recipient",
+          "type": "address"
+        }
+      ],
+      "name": "slashBatcherBond",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "disputeId",
+          "type": "uint256"
+        }
+      ],
+      "name": "slashDisputeBond",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "oracle",
+          "type": "address"
+        },
+        {
+          "internalType": "uint256",
+          "name": "amount",
+          "type": "uint256"
+        },
+        {
+          "internalType": "address",
+          "name": "recipient",
+          "type": "address"
+        }
+      ],
+      "name": "slashOracleBond",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "amount",
+          "type": "uint256"
+        }
+      ],
+      "name": "withdrawBatcherBond",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "stateMutability": "payable",
+      "type": "receive"
+    }
+  ],
+  "transactionHash": "0xcd6284805715c0a9a976f97fd0e3df94faa2e5c6c3eb88ac2d53715f327df93e",
+  "receipt": {
+    "to": null,
+    "from": "0x800d3D1A5747ff94eA429E11e060E749eB642132",
+    "contractAddress": "0xf6FaeC97FbFe37a2A4A063bC811c0C00D5993067",
+    "transactionIndex": 27,
+    "gasUsed": "1020118",
+    "logsBloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "blockHash": "0x8270b14d7f843515c4d4b8bb0e16f7d40bbc85fd795a942004f87647a78cf9a1",
+    "transactionHash": "0xcd6284805715c0a9a976f97fd0e3df94faa2e5c6c3eb88ac2d53715f327df93e",
+    "logs": [],
+    "blockNumber": 9777131,
+    "cumulativeGasUsed": "10301035",
+    "status": 1,
+    "byzantium": true
+  },
+  "args": [],
+  "numDeployments": 1,
+  "solcInputHash": "1774ba23402adefabc9750383d48776f",
+  "metadata": "{\"compiler\":{\"version\":\"0.8.20+commit.a1b79de6\"},\"language\":\"Solidity\",\"output\":{\"abi\":[{\"inputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"constructor\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"user\",\"type\":\"address\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"amount\",\"type\":\"uint256\"},{\"indexed\":false,\"internalType\":\"string\",\"name\":\"bondType\",\"type\":\"string\"}],\"name\":\"BondDeposited\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"user\",\"type\":\"address\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"amount\",\"type\":\"uint256\"}],\"name\":\"BondReturned\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"user\",\"type\":\"address\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"amount\",\"type\":\"uint256\"},{\"indexed\":false,\"internalType\":\"string\",\"name\":\"reason\",\"type\":\"string\"}],\"name\":\"BondSlashed\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"uint256\",\"name\":\"disputeId\",\"type\":\"uint256\"},{\"indexed\":true,\"internalType\":\"address\",\"name\":\"disputer\",\"type\":\"address\"},{\"indexed\":false,\"internalType\":\"uint32\",\"name\":\"epochId\",\"type\":\"uint32\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"amount\",\"type\":\"uint256\"}],\"name\":\"DisputeBondCreated\",\"type\":\"event\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"name\":\"batcherBonds\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"blancCore\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"depositBatcherBond\",\"outputs\":[],\"stateMutability\":\"payable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint32\",\"name\":\"epochId\",\"type\":\"uint32\"}],\"name\":\"depositDisputeBond\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"payable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"name\":\"disputeBonds\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"disputer\",\"type\":\"address\"},{\"internalType\":\"uint32\",\"name\":\"epochId\",\"type\":\"uint32\"},{\"internalType\":\"uint256\",\"name\":\"amount\",\"type\":\"uint256\"},{\"internalType\":\"bool\",\"name\":\"resolved\",\"type\":\"bool\"},{\"internalType\":\"bool\",\"name\":\"slashed\",\"type\":\"bool\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"disputeCounter\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"disputeManager\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"name\":\"disputerBonds\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"batcher\",\"type\":\"address\"}],\"name\":\"getBatcherBond\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"disputeId\",\"type\":\"uint256\"}],\"name\":\"getDisputeBond\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"disputer\",\"type\":\"address\"},{\"internalType\":\"uint32\",\"name\":\"epochId\",\"type\":\"uint32\"},{\"internalType\":\"uint256\",\"name\":\"amount\",\"type\":\"uint256\"},{\"internalType\":\"bool\",\"name\":\"resolved\",\"type\":\"bool\"},{\"internalType\":\"bool\",\"name\":\"slashed\",\"type\":\"bool\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"oracleManager\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"owner\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"disputeId\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"reward\",\"type\":\"uint256\"}],\"name\":\"returnDisputeBond\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"_blancCore\",\"type\":\"address\"}],\"name\":\"setBLANCCore\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"_disputeManager\",\"type\":\"address\"}],\"name\":\"setDisputeManager\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"_oracleManager\",\"type\":\"address\"}],\"name\":\"setOracleManager\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"batcher\",\"type\":\"address\"},{\"internalType\":\"uint256\",\"name\":\"amount\",\"type\":\"uint256\"},{\"internalType\":\"address\",\"name\":\"recipient\",\"type\":\"address\"}],\"name\":\"slashBatcherBond\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"disputeId\",\"type\":\"uint256\"}],\"name\":\"slashDisputeBond\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"oracle\",\"type\":\"address\"},{\"internalType\":\"uint256\",\"name\":\"amount\",\"type\":\"uint256\"},{\"internalType\":\"address\",\"name\":\"recipient\",\"type\":\"address\"}],\"name\":\"slashOracleBond\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"amount\",\"type\":\"uint256\"}],\"name\":\"withdrawBatcherBond\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"stateMutability\":\"payable\",\"type\":\"receive\"}],\"devdoc\":{\"kind\":\"dev\",\"methods\":{},\"version\":1},\"userdoc\":{\"kind\":\"user\",\"methods\":{},\"version\":1}},\"settings\":{\"compilationTarget\":{\"contracts/BondVault.sol\":\"BondVault\"},\"evmVersion\":\"paris\",\"libraries\":{},\"metadata\":{\"bytecodeHash\":\"ipfs\",\"useLiteralContent\":true},\"optimizer\":{\"enabled\":true,\"runs\":200},\"remappings\":[]},\"sources\":{\"contracts/BondVault.sol\":{\"content\":\"// SPDX-License-Identifier: MIT\\npragma solidity ^0.8.18;\\n\\ncontract BondVault {\\n    address public owner;\\n    address public blancCore;\\n    address public disputeManager;\\n    address public oracleManager;\\n\\n    mapping(address => uint256) public batcherBonds;\\n    mapping(address => uint256) public disputerBonds;\\n    mapping(uint256 => DisputeBond) public disputeBonds;\\n    uint256 public disputeCounter;\\n\\n    struct DisputeBond {\\n        address disputer;\\n        uint32 epochId;\\n        uint256 amount;\\n        bool resolved;\\n        bool slashed;\\n    }\\n\\n    event BondDeposited(address indexed user, uint256 amount, string bondType);\\n    event BondSlashed(address indexed user, uint256 amount, string reason);\\n    event BondReturned(address indexed user, uint256 amount);\\n    event DisputeBondCreated(uint256 indexed disputeId, address indexed disputer, uint32 epochId, uint256 amount);\\n\\n    modifier onlyOwner() {\\n        require(msg.sender == owner, \\\"Not owner\\\");\\n        _;\\n    }\\n\\n    modifier onlyAuthorized() {\\n        require(\\n            msg.sender == owner || \\n            msg.sender == blancCore || \\n            msg.sender == disputeManager,\\n            \\\"Not authorized\\\"\\n        );\\n        _;\\n    }\\n\\n    constructor() {\\n        owner = msg.sender;\\n    }\\n\\n    function setBLANCCore(address _blancCore) external onlyOwner {\\n        blancCore = _blancCore;\\n    }\\n\\n    function setDisputeManager(address _disputeManager) external onlyOwner {\\n        disputeManager = _disputeManager;\\n    }\\n\\n    function setOracleManager(address _oracleManager) external onlyOwner {\\n        oracleManager = _oracleManager;\\n    }\\n\\n    function depositBatcherBond() external payable {\\n        require(msg.value > 0, \\\"Must deposit > 0\\\");\\n        batcherBonds[msg.sender] += msg.value;\\n        emit BondDeposited(msg.sender, msg.value, \\\"batcher\\\");\\n    }\\n\\n    function depositDisputeBond(uint32 epochId) external payable returns (uint256) {\\n        require(msg.value > 0, \\\"Must deposit > 0\\\");\\n        \\n        disputeCounter++;\\n        disputeBonds[disputeCounter] = DisputeBond({\\n            disputer: msg.sender,\\n            epochId: epochId,\\n            amount: msg.value,\\n            resolved: false,\\n            slashed: false\\n        });\\n\\n        emit DisputeBondCreated(disputeCounter, msg.sender, epochId, msg.value);\\n        return disputeCounter;\\n    }\\n\\n    function slashBatcherBond(address batcher, uint256 amount, address recipient) external onlyAuthorized {\\n        require(batcherBonds[batcher] >= amount, \\\"Insufficient batcher bond\\\");\\n        \\n        batcherBonds[batcher] -= amount;\\n        \\n        if (recipient != address(0)) {\\n            payable(recipient).transfer(amount);\\n        }\\n\\n        emit BondSlashed(batcher, amount, \\\"batcher_fault\\\");\\n    }\\n\\n    function slashDisputeBond(uint256 disputeId) external onlyAuthorized {\\n        DisputeBond storage bond = disputeBonds[disputeId];\\n        require(!bond.resolved, \\\"Already resolved\\\");\\n        require(!bond.slashed, \\\"Already slashed\\\");\\n\\n        bond.resolved = true;\\n        bond.slashed = true;\\n\\n        emit BondSlashed(bond.disputer, bond.amount, \\\"invalid_dispute\\\");\\n    }\\n\\n    function returnDisputeBond(uint256 disputeId, uint256 reward) external onlyAuthorized {\\n        DisputeBond storage bond = disputeBonds[disputeId];\\n        require(!bond.resolved, \\\"Already resolved\\\");\\n\\n        bond.resolved = true;\\n        \\n        uint256 totalReturn = bond.amount + reward;\\n        payable(bond.disputer).transfer(totalReturn);\\n\\n        emit BondReturned(bond.disputer, totalReturn);\\n    }\\n\\n    function withdrawBatcherBond(uint256 amount) external {\\n        require(batcherBonds[msg.sender] >= amount, \\\"Insufficient balance\\\");\\n        \\n        batcherBonds[msg.sender] -= amount;\\n        payable(msg.sender).transfer(amount);\\n\\n        emit BondReturned(msg.sender, amount);\\n    }\\n\\n    function slashOracleBond(address oracle, uint256 amount, address recipient) external onlyAuthorized {\\n        (bool success, ) = oracleManager.call(\\n            abi.encodeWithSignature(\\\"slashOracle(address,uint256)\\\", oracle, amount)\\n        );\\n        require(success, \\\"Oracle slash failed\\\");\\n\\n        if (recipient != address(0) && amount > 0) {\\n            payable(recipient).transfer(amount);\\n        }\\n\\n        emit BondSlashed(oracle, amount, \\\"oracle_fault\\\");\\n    }\\n\\n    function getBatcherBond(address batcher) external view returns (uint256) {\\n        return batcherBonds[batcher];\\n    }\\n\\n    function getDisputeBond(uint256 disputeId) external view returns (\\n        address disputer,\\n        uint32 epochId,\\n        uint256 amount,\\n        bool resolved,\\n        bool slashed\\n    ) {\\n        DisputeBond storage bond = disputeBonds[disputeId];\\n        return (bond.disputer, bond.epochId, bond.amount, bond.resolved, bond.slashed);\\n    }\\n\\n    receive() external payable {\\n        emit BondDeposited(msg.sender, msg.value, \\\"direct\\\");\\n    }\\n}\\n\\n\\n\",\"keccak256\":\"0xa1b9c7b71be74a6f736296b0b8087de35892f62c8ead6d560b8d5e6dfdc8a121\",\"license\":\"MIT\"}},\"version\":1}",
+  "bytecode": "0x608060405234801561001057600080fd5b50600080546001600160a01b03191633179055611114806100326000396000f3fe6080604052600436106101225760003560e01c80634e96ae50116100a05780638e6becc9116100645780638e6becc914610418578063929e2e081461042b578063c0d9c25c1461044b578063caa5e98314610478578063f544c3a6146104d857600080fd5b80634e96ae5014610382578063565d878c146103a25780637d36f4d3146103c257806388f9c496146103d85780638da5cb5b146103f857600080fd5b80632720b366116100e75780632720b366146102e45780632958bacd1461031a5780632cab952b1461033a5780633701bf91146103425780634e90a6fb1461036257600080fd5b80627cb0051461018f57806312c3b66f146101cc57806320bb92f8146101ee578063245c725c1461020e578063256fa8241461024957600080fd5b3661018a57336001600160a01b03167f88f615263766576dfe1fa277bcdcf33cc9ca478981bcd32c524737ddb77fc70b3460405161018091815260406020820181905260069082015265191a5c9958dd60d21b606082015260800190565b60405180910390a2005b600080fd5b34801561019b57600080fd5b506001546101af906001600160a01b031681565b6040516001600160a01b0390911681526020015b60405180910390f35b3480156101d857600080fd5b506101ec6101e7366004610f2e565b6104f8565b005b3480156101fa57600080fd5b506101ec610209366004610f63565b6105dd565b34801561021a57600080fd5b5061023b610229366004610f9f565b60056020526000908152604090205481565b6040519081526020016101c3565b34801561025557600080fd5b506102a9610264366004610f2e565b6000908152600660205260409020805460018201546002909201546001600160a01b03821693600160a01b90920463ffffffff16929160ff8083169261010090041690565b604080516001600160a01b03909616865263ffffffff909416602086015292840191909152151560608301521515608082015260a0016101c3565b3480156102f057600080fd5b5061023b6102ff366004610f9f565b6001600160a01b031660009081526004602052604090205490565b34801561032657600080fd5b506101ec610335366004610f9f565b6107d6565b6101ec610822565b34801561034e57600080fd5b506101ec61035d366004610f2e565b6108e6565b34801561036e57600080fd5b506101ec61037d366004610fc1565b610a5d565b34801561038e57600080fd5b506101ec61039d366004610f9f565b610ba3565b3480156103ae57600080fd5b506003546101af906001600160a01b031681565b3480156103ce57600080fd5b5061023b60075481565b3480156103e457600080fd5b506101ec6103f3366004610f63565b610bef565b34801561040457600080fd5b506000546101af906001600160a01b031681565b61023b610426366004610fe3565b610d8c565b34801561043757600080fd5b506101ec610446366004610f9f565b610ee2565b34801561045757600080fd5b5061023b610466366004610f9f565b60046020526000908152604090205481565b34801561048457600080fd5b506102a9610493366004610f2e565b6006602052600090815260409020805460018201546002909201546001600160a01b03821692600160a01b90920463ffffffff16919060ff8082169161010090041685565b3480156104e457600080fd5b506002546101af906001600160a01b031681565b336000908152600460205260409020548111156105535760405162461bcd60e51b8152602060048201526014602482015273496e73756666696369656e742062616c616e636560601b60448201526064015b60405180910390fd5b336000908152600460205260408120805483929061057290849061101f565b9091555050604051339082156108fc029083906000818181858888f193505050501580156105a4573d6000803e3d6000fd5b5060405181815233907f9347cad0e396dd77ea84d092d0e565cf227a1672e5981022e22c07d8d09e12bc9060200160405180910390a250565b6000546001600160a01b031633148061060057506001546001600160a01b031633145b8061061557506002546001600160a01b031633145b6106315760405162461bcd60e51b815260040161054a90611038565b6003546040516001600160a01b03858116602483015260448201859052600092169060640160408051601f198184030181529181526020820180516001600160e01b0316635a0785d960e11b1790525161068b9190611060565b6000604051808303816000865af19150503d80600081146106c8576040519150601f19603f3d011682016040523d82523d6000602084013e6106cd565b606091505b50509050806107145760405162461bcd60e51b815260206004820152601360248201527213dc9858db19481cdb185cda0819985a5b1959606a1b604482015260640161054a565b6001600160a01b0382161580159061072c5750600083115b15610769576040516001600160a01b0383169084156108fc029085906000818181858888f19350505050158015610767573d6000803e3d6000fd5b505b836001600160a01b03167fb22d59af0352a428e06a9faf197c8785c16d314518c74e861ae630c68ed12412846040516107c8918152604060208201819052600c908201526b1bdc9858db1957d9985d5b1d60a21b606082015260800190565b60405180910390a250505050565b6000546001600160a01b031633146108005760405162461bcd60e51b815260040161054a9061108f565b600280546001600160a01b0319166001600160a01b0392909216919091179055565b600034116108655760405162461bcd60e51b815260206004820152601060248201526f04d757374206465706f736974203e20360841b604482015260640161054a565b33600090815260046020526040812080543492906108849084906110b2565b909155505060405133907f88f615263766576dfe1fa277bcdcf33cc9ca478981bcd32c524737ddb77fc70b906108dc90348152604060208201819052600790820152663130ba31b432b960c91b606082015260800190565b60405180910390a2565b6000546001600160a01b031633148061090957506001546001600160a01b031633145b8061091e57506002546001600160a01b031633145b61093a5760405162461bcd60e51b815260040161054a90611038565b6000818152600660205260409020600281015460ff16156109905760405162461bcd60e51b815260206004820152601060248201526f105b1c9958591e481c995cdbdb1d995960821b604482015260640161054a565b6002810154610100900460ff16156109dc5760405162461bcd60e51b815260206004820152600f60248201526e105b1c9958591e481cdb185cda1959608a1b604482015260640161054a565b60028101805461ffff1916610101179055805460018201546040805191825260208201819052600f908201526e696e76616c69645f6469737075746560881b60608201526001600160a01b03909116907fb22d59af0352a428e06a9faf197c8785c16d314518c74e861ae630c68ed124129060800160405180910390a25050565b6000546001600160a01b0316331480610a8057506001546001600160a01b031633145b80610a9557506002546001600160a01b031633145b610ab15760405162461bcd60e51b815260040161054a90611038565b6000828152600660205260409020600281015460ff1615610b075760405162461bcd60e51b815260206004820152601060248201526f105b1c9958591e481c995cdbdb1d995960821b604482015260640161054a565b60028101805460ff19166001908117909155810154600090610b2a9084906110b2565b82546040519192506001600160a01b03169082156108fc029083906000818181858888f19350505050158015610b64573d6000803e3d6000fd5b5081546040518281526001600160a01b03909116907f9347cad0e396dd77ea84d092d0e565cf227a1672e5981022e22c07d8d09e12bc906020016107c8565b6000546001600160a01b03163314610bcd5760405162461bcd60e51b815260040161054a9061108f565b600180546001600160a01b0319166001600160a01b0392909216919091179055565b6000546001600160a01b0316331480610c1257506001546001600160a01b031633145b80610c2757506002546001600160a01b031633145b610c435760405162461bcd60e51b815260040161054a90611038565b6001600160a01b038316600090815260046020526040902054821115610cab5760405162461bcd60e51b815260206004820152601960248201527f496e73756666696369656e74206261746368657220626f6e6400000000000000604482015260640161054a565b6001600160a01b03831660009081526004602052604081208054849290610cd390849061101f565b90915550506001600160a01b03811615610d1f576040516001600160a01b0382169083156108fc029084906000818181858888f19350505050158015610d1d573d6000803e3d6000fd5b505b826001600160a01b03167fb22d59af0352a428e06a9faf197c8785c16d314518c74e861ae630c68ed1241283604051610d7f918152604060208201819052600d908201526c18985d18da195c97d9985d5b1d609a1b606082015260800190565b60405180910390a2505050565b6000803411610dd05760405162461bcd60e51b815260206004820152601060248201526f04d757374206465706f736974203e20360841b604482015260640161054a565b60078054906000610de0836110c5565b90915550506040805160a0810182523380825263ffffffff808616602080850191825234858701818152600060608801818152608089018281526007805484526006909652918a9020985189549651909716600160a01b026001600160c01b03199096166001600160a01b039790971696909617949094178755516001870155925160029095018054925115156101000261ff00199615159690961661ffff1990931692909217949094179055915492519092917fee91fcd1aa99c9283df19810ace995a0c555d475e6430a48e7dc4636875e0c2391610ed291879163ffffffff929092168252602082015260400190565b60405180910390a3505060075490565b6000546001600160a01b03163314610f0c5760405162461bcd60e51b815260040161054a9061108f565b600380546001600160a01b0319166001600160a01b0392909216919091179055565b600060208284031215610f4057600080fd5b5035919050565b80356001600160a01b0381168114610f5e57600080fd5b919050565b600080600060608486031215610f7857600080fd5b610f8184610f47565b925060208401359150610f9660408501610f47565b90509250925092565b600060208284031215610fb157600080fd5b610fba82610f47565b9392505050565b60008060408385031215610fd457600080fd5b50508035926020909101359150565b600060208284031215610ff557600080fd5b813563ffffffff81168114610fba57600080fd5b634e487b7160e01b600052601160045260246000fd5b8181038181111561103257611032611009565b92915050565b6020808252600e908201526d139bdd08185d5d1a1bdc9a5e995960921b604082015260600190565b6000825160005b818110156110815760208186018101518583015201611067565b506000920191825250919050565b6020808252600990820152682737ba1037bbb732b960b91b604082015260600190565b8082018082111561103257611032611009565b6000600182016110d7576110d7611009565b506001019056fea26469706673582212206d8b86f571243015b6cb591c6ba85911e9e1c67ac051a99db3230401ed9f871c64736f6c63430008140033",
+  "deployedBytecode": "0x6080604052600436106101225760003560e01c80634e96ae50116100a05780638e6becc9116100645780638e6becc914610418578063929e2e081461042b578063c0d9c25c1461044b578063caa5e98314610478578063f544c3a6146104d857600080fd5b80634e96ae5014610382578063565d878c146103a25780637d36f4d3146103c257806388f9c496146103d85780638da5cb5b146103f857600080fd5b80632720b366116100e75780632720b366146102e45780632958bacd1461031a5780632cab952b1461033a5780633701bf91146103425780634e90a6fb1461036257600080fd5b80627cb0051461018f57806312c3b66f146101cc57806320bb92f8146101ee578063245c725c1461020e578063256fa8241461024957600080fd5b3661018a57336001600160a01b03167f88f615263766576dfe1fa277bcdcf33cc9ca478981bcd32c524737ddb77fc70b3460405161018091815260406020820181905260069082015265191a5c9958dd60d21b606082015260800190565b60405180910390a2005b600080fd5b34801561019b57600080fd5b506001546101af906001600160a01b031681565b6040516001600160a01b0390911681526020015b60405180910390f35b3480156101d857600080fd5b506101ec6101e7366004610f2e565b6104f8565b005b3480156101fa57600080fd5b506101ec610209366004610f63565b6105dd565b34801561021a57600080fd5b5061023b610229366004610f9f565b60056020526000908152604090205481565b6040519081526020016101c3565b34801561025557600080fd5b506102a9610264366004610f2e565b6000908152600660205260409020805460018201546002909201546001600160a01b03821693600160a01b90920463ffffffff16929160ff8083169261010090041690565b604080516001600160a01b03909616865263ffffffff909416602086015292840191909152151560608301521515608082015260a0016101c3565b3480156102f057600080fd5b5061023b6102ff366004610f9f565b6001600160a01b031660009081526004602052604090205490565b34801561032657600080fd5b506101ec610335366004610f9f565b6107d6565b6101ec610822565b34801561034e57600080fd5b506101ec61035d366004610f2e565b6108e6565b34801561036e57600080fd5b506101ec61037d366004610fc1565b610a5d565b34801561038e57600080fd5b506101ec61039d366004610f9f565b610ba3565b3480156103ae57600080fd5b506003546101af906001600160a01b031681565b3480156103ce57600080fd5b5061023b60075481565b3480156103e457600080fd5b506101ec6103f3366004610f63565b610bef565b34801561040457600080fd5b506000546101af906001600160a01b031681565b61023b610426366004610fe3565b610d8c565b34801561043757600080fd5b506101ec610446366004610f9f565b610ee2565b34801561045757600080fd5b5061023b610466366004610f9f565b60046020526000908152604090205481565b34801561048457600080fd5b506102a9610493366004610f2e565b6006602052600090815260409020805460018201546002909201546001600160a01b03821692600160a01b90920463ffffffff16919060ff8082169161010090041685565b3480156104e457600080fd5b506002546101af906001600160a01b031681565b336000908152600460205260409020548111156105535760405162461bcd60e51b8152602060048201526014602482015273496e73756666696369656e742062616c616e636560601b60448201526064015b60405180910390fd5b336000908152600460205260408120805483929061057290849061101f565b9091555050604051339082156108fc029083906000818181858888f193505050501580156105a4573d6000803e3d6000fd5b5060405181815233907f9347cad0e396dd77ea84d092d0e565cf227a1672e5981022e22c07d8d09e12bc9060200160405180910390a250565b6000546001600160a01b031633148061060057506001546001600160a01b031633145b8061061557506002546001600160a01b031633145b6106315760405162461bcd60e51b815260040161054a90611038565b6003546040516001600160a01b03858116602483015260448201859052600092169060640160408051601f198184030181529181526020820180516001600160e01b0316635a0785d960e11b1790525161068b9190611060565b6000604051808303816000865af19150503d80600081146106c8576040519150601f19603f3d011682016040523d82523d6000602084013e6106cd565b606091505b50509050806107145760405162461bcd60e51b815260206004820152601360248201527213dc9858db19481cdb185cda0819985a5b1959606a1b604482015260640161054a565b6001600160a01b0382161580159061072c5750600083115b15610769576040516001600160a01b0383169084156108fc029085906000818181858888f19350505050158015610767573d6000803e3d6000fd5b505b836001600160a01b03167fb22d59af0352a428e06a9faf197c8785c16d314518c74e861ae630c68ed12412846040516107c8918152604060208201819052600c908201526b1bdc9858db1957d9985d5b1d60a21b606082015260800190565b60405180910390a250505050565b6000546001600160a01b031633146108005760405162461bcd60e51b815260040161054a9061108f565b600280546001600160a01b0319166001600160a01b0392909216919091179055565b600034116108655760405162461bcd60e51b815260206004820152601060248201526f04d757374206465706f736974203e20360841b604482015260640161054a565b33600090815260046020526040812080543492906108849084906110b2565b909155505060405133907f88f615263766576dfe1fa277bcdcf33cc9ca478981bcd32c524737ddb77fc70b906108dc90348152604060208201819052600790820152663130ba31b432b960c91b606082015260800190565b60405180910390a2565b6000546001600160a01b031633148061090957506001546001600160a01b031633145b8061091e57506002546001600160a01b031633145b61093a5760405162461bcd60e51b815260040161054a90611038565b6000818152600660205260409020600281015460ff16156109905760405162461bcd60e51b815260206004820152601060248201526f105b1c9958591e481c995cdbdb1d995960821b604482015260640161054a565b6002810154610100900460ff16156109dc5760405162461bcd60e51b815260206004820152600f60248201526e105b1c9958591e481cdb185cda1959608a1b604482015260640161054a565b60028101805461ffff1916610101179055805460018201546040805191825260208201819052600f908201526e696e76616c69645f6469737075746560881b60608201526001600160a01b03909116907fb22d59af0352a428e06a9faf197c8785c16d314518c74e861ae630c68ed124129060800160405180910390a25050565b6000546001600160a01b0316331480610a8057506001546001600160a01b031633145b80610a9557506002546001600160a01b031633145b610ab15760405162461bcd60e51b815260040161054a90611038565b6000828152600660205260409020600281015460ff1615610b075760405162461bcd60e51b815260206004820152601060248201526f105b1c9958591e481c995cdbdb1d995960821b604482015260640161054a565b60028101805460ff19166001908117909155810154600090610b2a9084906110b2565b82546040519192506001600160a01b03169082156108fc029083906000818181858888f19350505050158015610b64573d6000803e3d6000fd5b5081546040518281526001600160a01b03909116907f9347cad0e396dd77ea84d092d0e565cf227a1672e5981022e22c07d8d09e12bc906020016107c8565b6000546001600160a01b03163314610bcd5760405162461bcd60e51b815260040161054a9061108f565b600180546001600160a01b0319166001600160a01b0392909216919091179055565b6000546001600160a01b0316331480610c1257506001546001600160a01b031633145b80610c2757506002546001600160a01b031633145b610c435760405162461bcd60e51b815260040161054a90611038565b6001600160a01b038316600090815260046020526040902054821115610cab5760405162461bcd60e51b815260206004820152601960248201527f496e73756666696369656e74206261746368657220626f6e6400000000000000604482015260640161054a565b6001600160a01b03831660009081526004602052604081208054849290610cd390849061101f565b90915550506001600160a01b03811615610d1f576040516001600160a01b0382169083156108fc029084906000818181858888f19350505050158015610d1d573d6000803e3d6000fd5b505b826001600160a01b03167fb22d59af0352a428e06a9faf197c8785c16d314518c74e861ae630c68ed1241283604051610d7f918152604060208201819052600d908201526c18985d18da195c97d9985d5b1d609a1b606082015260800190565b60405180910390a2505050565b6000803411610dd05760405162461bcd60e51b815260206004820152601060248201526f04d757374206465706f736974203e20360841b604482015260640161054a565b60078054906000610de0836110c5565b90915550506040805160a0810182523380825263ffffffff808616602080850191825234858701818152600060608801818152608089018281526007805484526006909652918a9020985189549651909716600160a01b026001600160c01b03199096166001600160a01b039790971696909617949094178755516001870155925160029095018054925115156101000261ff00199615159690961661ffff1990931692909217949094179055915492519092917fee91fcd1aa99c9283df19810ace995a0c555d475e6430a48e7dc4636875e0c2391610ed291879163ffffffff929092168252602082015260400190565b60405180910390a3505060075490565b6000546001600160a01b03163314610f0c5760405162461bcd60e51b815260040161054a9061108f565b600380546001600160a01b0319166001600160a01b0392909216919091179055565b600060208284031215610f4057600080fd5b5035919050565b80356001600160a01b0381168114610f5e57600080fd5b919050565b600080600060608486031215610f7857600080fd5b610f8184610f47565b925060208401359150610f9660408501610f47565b90509250925092565b600060208284031215610fb157600080fd5b610fba82610f47565b9392505050565b60008060408385031215610fd457600080fd5b50508035926020909101359150565b600060208284031215610ff557600080fd5b813563ffffffff81168114610fba57600080fd5b634e487b7160e01b600052601160045260246000fd5b8181038181111561103257611032611009565b92915050565b6020808252600e908201526d139bdd08185d5d1a1bdc9a5e995960921b604082015260600190565b6000825160005b818110156110815760208186018101518583015201611067565b506000920191825250919050565b6020808252600990820152682737ba1037bbb732b960b91b604082015260600190565b8082018082111561103257611032611009565b6000600182016110d7576110d7611009565b506001019056fea26469706673582212206d8b86f571243015b6cb591c6ba85911e9e1c67ac051a99db3230401ed9f871c64736f6c63430008140033",
+  "devdoc": {
+    "kind": "dev",
+    "methods": {},
+    "version": 1
+  },
+  "userdoc": {
+    "kind": "user",
+    "methods": {},
+    "version": 1
+  },
+  "storageLayout": {
+    "storage": [
+      {
+        "astId": 4433,
+        "contract": "contracts/BondVault.sol:BondVault",
+        "label": "owner",
+        "offset": 0,
+        "slot": "0",
+        "type": "t_address"
+      },
+      {
+        "astId": 4435,
+        "contract": "contracts/BondVault.sol:BondVault",
+        "label": "blancCore",
+        "offset": 0,
+        "slot": "1",
+        "type": "t_address"
+      },
+      {
+        "astId": 4437,
+        "contract": "contracts/BondVault.sol:BondVault",
+        "label": "disputeManager",
+        "offset": 0,
+        "slot": "2",
+        "type": "t_address"
+      },
+      {
+        "astId": 4439,
+        "contract": "contracts/BondVault.sol:BondVault",
+        "label": "oracleManager",
+        "offset": 0,
+        "slot": "3",
+        "type": "t_address"
+      },
+      {
+        "astId": 4443,
+        "contract": "contracts/BondVault.sol:BondVault",
+        "label": "batcherBonds",
+        "offset": 0,
+        "slot": "4",
+        "type": "t_mapping(t_address,t_uint256)"
+      },
+      {
+        "astId": 4447,
+        "contract": "contracts/BondVault.sol:BondVault",
+        "label": "disputerBonds",
+        "offset": 0,
+        "slot": "5",
+        "type": "t_mapping(t_address,t_uint256)"
+      },
+      {
+        "astId": 4452,
+        "contract": "contracts/BondVault.sol:BondVault",
+        "label": "disputeBonds",
+        "offset": 0,
+        "slot": "6",
+        "type": "t_mapping(t_uint256,t_struct(DisputeBond)4465_storage)"
+      },
+      {
+        "astId": 4454,
+        "contract": "contracts/BondVault.sol:BondVault",
+        "label": "disputeCounter",
+        "offset": 0,
+        "slot": "7",
+        "type": "t_uint256"
+      }
+    ],
+    "types": {
+      "t_address": {
+        "encoding": "inplace",
+        "label": "address",
+        "numberOfBytes": "20"
+      },
+      "t_bool": {
+        "encoding": "inplace",
+        "label": "bool",
+        "numberOfBytes": "1"
+      },
+      "t_mapping(t_address,t_uint256)": {
+        "encoding": "mapping",
+        "key": "t_address",
+        "label": "mapping(address => uint256)",
+        "numberOfBytes": "32",
+        "value": "t_uint256"
+      },
+      "t_mapping(t_uint256,t_struct(DisputeBond)4465_storage)": {
+        "encoding": "mapping",
+        "key": "t_uint256",
+        "label": "mapping(uint256 => struct BondVault.DisputeBond)",
+        "numberOfBytes": "32",
+        "value": "t_struct(DisputeBond)4465_storage"
+      },
+      "t_struct(DisputeBond)4465_storage": {
+        "encoding": "inplace",
+        "label": "struct BondVault.DisputeBond",
+        "members": [
+          {
+            "astId": 4456,
+            "contract": "contracts/BondVault.sol:BondVault",
+            "label": "disputer",
+            "offset": 0,
+            "slot": "0",
+            "type": "t_address"
+          },
+          {
+            "astId": 4458,
+            "contract": "contracts/BondVault.sol:BondVault",
+            "label": "epochId",
+            "offset": 20,
+            "slot": "0",
+            "type": "t_uint32"
+          },
+          {
+            "astId": 4460,
+            "contract": "contracts/BondVault.sol:BondVault",
+            "label": "amount",
+            "offset": 0,
+            "slot": "1",
+            "type": "t_uint256"
+          },
+          {
+            "astId": 4462,
+            "contract": "contracts/BondVault.sol:BondVault",
+            "label": "resolved",
+            "offset": 0,
+            "slot": "2",
+            "type": "t_bool"
+          },
+          {
+            "astId": 4464,
+            "contract": "contracts/BondVault.sol:BondVault",
+            "label": "slashed",
+            "offset": 1,
+            "slot": "2",
+            "type": "t_bool"
+          }
+        ],
+        "numberOfBytes": "96"
+      },
+      "t_uint256": {
+        "encoding": "inplace",
+        "label": "uint256",
+        "numberOfBytes": "32"
+      },
+      "t_uint32": {
+        "encoding": "inplace",
+        "label": "uint32",
+        "numberOfBytes": "4"
+      }
+    }
+  }
+}

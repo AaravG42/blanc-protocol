@@ -1,0 +1,764 @@
+{
+  "address": "0x7FF1D5e43c7902EeD9049DF65450c623Ab61db03",
+  "abi": [
+    {
+      "inputs": [],
+      "stateMutability": "nonpayable",
+      "type": "constructor"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "uint256",
+          "name": "disputeId",
+          "type": "uint256"
+        },
+        {
+          "indexed": true,
+          "internalType": "uint32",
+          "name": "epochId",
+          "type": "uint32"
+        },
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "disputer",
+          "type": "address"
+        },
+        {
+          "indexed": false,
+          "internalType": "enum DisputeManager.DisputeType",
+          "name": "disputeType",
+          "type": "uint8"
+        },
+        {
+          "indexed": false,
+          "internalType": "bytes32",
+          "name": "evidenceHash",
+          "type": "bytes32"
+        }
+      ],
+      "name": "DisputeCreated",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "uint256",
+          "name": "disputeId",
+          "type": "uint256"
+        },
+        {
+          "indexed": false,
+          "internalType": "string",
+          "name": "reason",
+          "type": "string"
+        }
+      ],
+      "name": "DisputeRejected",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "uint256",
+          "name": "disputeId",
+          "type": "uint256"
+        },
+        {
+          "indexed": false,
+          "internalType": "bool",
+          "name": "validated",
+          "type": "bool"
+        }
+      ],
+      "name": "DisputeResolved",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "uint256",
+          "name": "disputeId",
+          "type": "uint256"
+        },
+        {
+          "indexed": false,
+          "internalType": "bytes",
+          "name": "evidence",
+          "type": "bytes"
+        }
+      ],
+      "name": "EvidenceSubmitted",
+      "type": "event"
+    },
+    {
+      "inputs": [],
+      "name": "DISPUTER_REWARD_BPS",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "DISPUTE_RESOLUTION_PERIOD",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "MAX_DEVIATION",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "batcher",
+      "outputs": [
+        {
+          "internalType": "address",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "blancCore",
+      "outputs": [
+        {
+          "internalType": "contract IBLANCCore",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "bondVault",
+      "outputs": [
+        {
+          "internalType": "contract IBondVault",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "disputeCounter",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "name": "disputes",
+      "outputs": [
+        {
+          "internalType": "uint32",
+          "name": "epochId",
+          "type": "uint32"
+        },
+        {
+          "internalType": "address",
+          "name": "disputer",
+          "type": "address"
+        },
+        {
+          "internalType": "enum DisputeManager.DisputeType",
+          "name": "disputeType",
+          "type": "uint8"
+        },
+        {
+          "internalType": "bytes32",
+          "name": "evidenceHash",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "uint256",
+          "name": "bondId",
+          "type": "uint256"
+        },
+        {
+          "internalType": "uint256",
+          "name": "submittedBlock",
+          "type": "uint256"
+        },
+        {
+          "internalType": "enum DisputeManager.DisputeStatus",
+          "name": "status",
+          "type": "uint8"
+        },
+        {
+          "internalType": "bytes",
+          "name": "evidence",
+          "type": "bytes"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint32",
+          "name": "",
+          "type": "uint32"
+        },
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "name": "epochDisputes",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "disputeId",
+          "type": "uint256"
+        }
+      ],
+      "name": "getDispute",
+      "outputs": [
+        {
+          "internalType": "uint32",
+          "name": "epochId",
+          "type": "uint32"
+        },
+        {
+          "internalType": "address",
+          "name": "disputer",
+          "type": "address"
+        },
+        {
+          "internalType": "enum DisputeManager.DisputeType",
+          "name": "disputeType",
+          "type": "uint8"
+        },
+        {
+          "internalType": "bytes32",
+          "name": "evidenceHash",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "uint256",
+          "name": "bondId",
+          "type": "uint256"
+        },
+        {
+          "internalType": "uint256",
+          "name": "submittedBlock",
+          "type": "uint256"
+        },
+        {
+          "internalType": "enum DisputeManager.DisputeStatus",
+          "name": "status",
+          "type": "uint8"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "disputeId",
+          "type": "uint256"
+        }
+      ],
+      "name": "getDisputeStatus",
+      "outputs": [
+        {
+          "internalType": "enum DisputeManager.DisputeStatus",
+          "name": "",
+          "type": "uint8"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint32",
+          "name": "epochId",
+          "type": "uint32"
+        }
+      ],
+      "name": "getEpochDisputes",
+      "outputs": [
+        {
+          "internalType": "uint256[]",
+          "name": "",
+          "type": "uint256[]"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "oracleManager",
+      "outputs": [
+        {
+          "internalType": "contract IOracleManager",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "owner",
+      "outputs": [
+        {
+          "internalType": "address",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint32",
+          "name": "epochId",
+          "type": "uint32"
+        },
+        {
+          "internalType": "address",
+          "name": "disputer",
+          "type": "address"
+        },
+        {
+          "internalType": "bytes",
+          "name": "evidence",
+          "type": "bytes"
+        }
+      ],
+      "name": "raiseDispute",
+      "outputs": [],
+      "stateMutability": "payable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "disputeId",
+          "type": "uint256"
+        }
+      ],
+      "name": "resolveDispute",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "_blancCore",
+          "type": "address"
+        }
+      ],
+      "name": "setBLANCCore",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "_batcher",
+          "type": "address"
+        }
+      ],
+      "name": "setBatcher",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "_bondVault",
+          "type": "address"
+        }
+      ],
+      "name": "setBondVault",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "_oracleManager",
+          "type": "address"
+        }
+      ],
+      "name": "setOracleManager",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint32",
+          "name": "epochId",
+          "type": "uint32"
+        },
+        {
+          "internalType": "enum DisputeManager.DisputeType",
+          "name": "disputeType",
+          "type": "uint8"
+        },
+        {
+          "internalType": "bytes32",
+          "name": "evidenceHash",
+          "type": "bytes32"
+        }
+      ],
+      "name": "submitDispute",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "payable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "disputeId",
+          "type": "uint256"
+        },
+        {
+          "internalType": "bytes",
+          "name": "evidence",
+          "type": "bytes"
+        }
+      ],
+      "name": "submitEvidence",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    }
+  ],
+  "transactionHash": "0xe2c0f6a77fb340f4727e2daf6379f670f8c909f80f6019193bd2365697be75af",
+  "receipt": {
+    "to": null,
+    "from": "0x800d3D1A5747ff94eA429E11e060E749eB642132",
+    "contractAddress": "0x7FF1D5e43c7902EeD9049DF65450c623Ab61db03",
+    "transactionIndex": 58,
+    "gasUsed": "1722695",
+    "logsBloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "blockHash": "0xd159e3ce58689792fd517b39e7b79c5b0c6fe161a10cc537ae2a9098f6749cf4",
+    "transactionHash": "0xe2c0f6a77fb340f4727e2daf6379f670f8c909f80f6019193bd2365697be75af",
+    "logs": [],
+    "blockNumber": 9777132,
+    "cumulativeGasUsed": "16428130",
+    "status": 1,
+    "byzantium": true
+  },
+  "args": [],
+  "numDeployments": 1,
+  "solcInputHash": "28cf2e11959b9eaba9342c17e1cb1fb4",
+  "metadata": "{\"compiler\":{\"version\":\"0.8.20+commit.a1b79de6\"},\"language\":\"Solidity\",\"output\":{\"abi\":[{\"inputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"constructor\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"uint256\",\"name\":\"disputeId\",\"type\":\"uint256\"},{\"indexed\":true,\"internalType\":\"uint32\",\"name\":\"epochId\",\"type\":\"uint32\"},{\"indexed\":true,\"internalType\":\"address\",\"name\":\"disputer\",\"type\":\"address\"},{\"indexed\":false,\"internalType\":\"enum DisputeManager.DisputeType\",\"name\":\"disputeType\",\"type\":\"uint8\"},{\"indexed\":false,\"internalType\":\"bytes32\",\"name\":\"evidenceHash\",\"type\":\"bytes32\"}],\"name\":\"DisputeCreated\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"uint256\",\"name\":\"disputeId\",\"type\":\"uint256\"},{\"indexed\":false,\"internalType\":\"string\",\"name\":\"reason\",\"type\":\"string\"}],\"name\":\"DisputeRejected\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"uint256\",\"name\":\"disputeId\",\"type\":\"uint256\"},{\"indexed\":false,\"internalType\":\"bool\",\"name\":\"validated\",\"type\":\"bool\"}],\"name\":\"DisputeResolved\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"uint256\",\"name\":\"disputeId\",\"type\":\"uint256\"},{\"indexed\":false,\"internalType\":\"bytes\",\"name\":\"evidence\",\"type\":\"bytes\"}],\"name\":\"EvidenceSubmitted\",\"type\":\"event\"},{\"inputs\":[],\"name\":\"DISPUTER_REWARD_BPS\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"DISPUTE_RESOLUTION_PERIOD\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"MAX_DEVIATION\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"batcher\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"blancCore\",\"outputs\":[{\"internalType\":\"contract IBLANCCore\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"bondVault\",\"outputs\":[{\"internalType\":\"contract IBondVault\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"disputeCounter\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"name\":\"disputes\",\"outputs\":[{\"internalType\":\"uint32\",\"name\":\"epochId\",\"type\":\"uint32\"},{\"internalType\":\"address\",\"name\":\"disputer\",\"type\":\"address\"},{\"internalType\":\"enum DisputeManager.DisputeType\",\"name\":\"disputeType\",\"type\":\"uint8\"},{\"internalType\":\"bytes32\",\"name\":\"evidenceHash\",\"type\":\"bytes32\"},{\"internalType\":\"uint256\",\"name\":\"bondId\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"submittedBlock\",\"type\":\"uint256\"},{\"internalType\":\"enum DisputeManager.DisputeStatus\",\"name\":\"status\",\"type\":\"uint8\"},{\"internalType\":\"bytes\",\"name\":\"evidence\",\"type\":\"bytes\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint32\",\"name\":\"\",\"type\":\"uint32\"},{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"name\":\"epochDisputes\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"disputeId\",\"type\":\"uint256\"}],\"name\":\"getDispute\",\"outputs\":[{\"internalType\":\"uint32\",\"name\":\"epochId\",\"type\":\"uint32\"},{\"internalType\":\"address\",\"name\":\"disputer\",\"type\":\"address\"},{\"internalType\":\"enum DisputeManager.DisputeType\",\"name\":\"disputeType\",\"type\":\"uint8\"},{\"internalType\":\"bytes32\",\"name\":\"evidenceHash\",\"type\":\"bytes32\"},{\"internalType\":\"uint256\",\"name\":\"bondId\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"submittedBlock\",\"type\":\"uint256\"},{\"internalType\":\"enum DisputeManager.DisputeStatus\",\"name\":\"status\",\"type\":\"uint8\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"disputeId\",\"type\":\"uint256\"}],\"name\":\"getDisputeStatus\",\"outputs\":[{\"internalType\":\"enum DisputeManager.DisputeStatus\",\"name\":\"\",\"type\":\"uint8\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint32\",\"name\":\"epochId\",\"type\":\"uint32\"}],\"name\":\"getEpochDisputes\",\"outputs\":[{\"internalType\":\"uint256[]\",\"name\":\"\",\"type\":\"uint256[]\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"oracleManager\",\"outputs\":[{\"internalType\":\"contract IOracleManager\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"owner\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint32\",\"name\":\"epochId\",\"type\":\"uint32\"},{\"internalType\":\"address\",\"name\":\"disputer\",\"type\":\"address\"},{\"internalType\":\"bytes\",\"name\":\"evidence\",\"type\":\"bytes\"}],\"name\":\"raiseDispute\",\"outputs\":[],\"stateMutability\":\"payable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"disputeId\",\"type\":\"uint256\"}],\"name\":\"resolveDispute\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"_blancCore\",\"type\":\"address\"}],\"name\":\"setBLANCCore\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"_batcher\",\"type\":\"address\"}],\"name\":\"setBatcher\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"_bondVault\",\"type\":\"address\"}],\"name\":\"setBondVault\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"_oracleManager\",\"type\":\"address\"}],\"name\":\"setOracleManager\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint32\",\"name\":\"epochId\",\"type\":\"uint32\"},{\"internalType\":\"enum DisputeManager.DisputeType\",\"name\":\"disputeType\",\"type\":\"uint8\"},{\"internalType\":\"bytes32\",\"name\":\"evidenceHash\",\"type\":\"bytes32\"}],\"name\":\"submitDispute\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"payable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"disputeId\",\"type\":\"uint256\"},{\"internalType\":\"bytes\",\"name\":\"evidence\",\"type\":\"bytes\"}],\"name\":\"submitEvidence\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"}],\"devdoc\":{\"kind\":\"dev\",\"methods\":{},\"version\":1},\"userdoc\":{\"kind\":\"user\",\"methods\":{},\"version\":1}},\"settings\":{\"compilationTarget\":{\"contracts/DisputeManager.sol\":\"DisputeManager\"},\"evmVersion\":\"paris\",\"libraries\":{},\"metadata\":{\"bytecodeHash\":\"ipfs\",\"useLiteralContent\":true},\"optimizer\":{\"enabled\":true,\"runs\":200},\"remappings\":[]},\"sources\":{\"contracts/DisputeManager.sol\":{\"content\":\"// SPDX-License-Identifier: MIT\\npragma solidity ^0.8.18;\\n\\ninterface IBLANCCore {\\n    function invalidateEpoch(uint32 epochId) external;\\n    function getEpochData(uint32 epochId) external view returns (\\n        bytes32 merkleRoot,\\n        uint256 clearingPrice,\\n        uint256 entropyBlock,\\n        uint256 publishedBlock,\\n        uint256 disputeCount,\\n        bool finalized,\\n        bool invalidated\\n    );\\n}\\n\\ninterface IOracleManager {\\n    function getEpochPrice(uint32 epochId) external view returns (uint256);\\n    function slashOracle(address oracle, uint256 amount) external;\\n}\\n\\ninterface IBondVault {\\n    function slashBatcherBond(address batcher, uint256 amount, address recipient) external;\\n    function slashDisputeBond(uint256 disputeId) external;\\n    function returnDisputeBond(uint256 disputeId, uint256 reward) external;\\n    function depositDisputeBond(uint32 epochId) external payable returns (uint256);\\n}\\n\\ncontract DisputeManager {\\n    enum DisputeType { ORACLE_FAULT, MATCH_FAULT, INCLUSION_FAULT }\\n    enum DisputeStatus { Pending, Validated, Rejected, Resolved }\\n\\n    uint256 public constant MAX_DEVIATION = 100000;\\n    uint256 public constant DISPUTE_RESOLUTION_PERIOD = 50;\\n    uint256 public constant DISPUTER_REWARD_BPS = 5000;\\n\\n    address public owner;\\n    IBLANCCore public blancCore;\\n    IOracleManager public oracleManager;\\n    IBondVault public bondVault;\\n    address public batcher;\\n\\n    struct Dispute {\\n        uint32 epochId;\\n        address disputer;\\n        DisputeType disputeType;\\n        bytes32 evidenceHash;\\n        uint256 bondId;\\n        uint256 submittedBlock;\\n        DisputeStatus status;\\n        bytes evidence;\\n    }\\n\\n    uint256 public disputeCounter;\\n    mapping(uint256 => Dispute) public disputes;\\n    mapping(uint32 => uint256[]) public epochDisputes;\\n\\n    event DisputeCreated(\\n        uint256 indexed disputeId,\\n        uint32 indexed epochId,\\n        address indexed disputer,\\n        DisputeType disputeType,\\n        bytes32 evidenceHash\\n    );\\n    event EvidenceSubmitted(uint256 indexed disputeId, bytes evidence);\\n    event DisputeResolved(uint256 indexed disputeId, bool validated);\\n    event DisputeRejected(uint256 indexed disputeId, string reason);\\n\\n    modifier onlyOwner() {\\n        require(msg.sender == owner, \\\"Not owner\\\");\\n        _;\\n    }\\n\\n    constructor() {\\n        owner = msg.sender;\\n    }\\n\\n    function setBLANCCore(address _blancCore) external onlyOwner {\\n        blancCore = IBLANCCore(_blancCore);\\n    }\\n\\n    function setOracleManager(address _oracleManager) external onlyOwner {\\n        oracleManager = IOracleManager(_oracleManager);\\n    }\\n\\n    function setBondVault(address _bondVault) external onlyOwner {\\n        bondVault = IBondVault(_bondVault);\\n    }\\n\\n    function setBatcher(address _batcher) external onlyOwner {\\n        batcher = _batcher;\\n    }\\n\\n    function raiseDispute(\\n        uint32 epochId,\\n        address disputer,\\n        bytes calldata evidence\\n    ) external payable {\\n        require(msg.value > 0, \\\"Bond required\\\");\\n\\n        (\\n            bytes32 merkleRoot,\\n            ,\\n            ,\\n            ,\\n            ,\\n            bool finalized,\\n        ) = blancCore.getEpochData(epochId);\\n\\n        require(merkleRoot != bytes32(0), \\\"No provisional settlement\\\");\\n        require(!finalized, \\\"Epoch already finalized\\\");\\n\\n        uint256 bondId = bondVault.depositDisputeBond{value: msg.value}(epochId);\\n\\n        disputeCounter++;\\n        bytes32 evidenceHash = keccak256(evidence);\\n\\n        disputes[disputeCounter] = Dispute({\\n            epochId: epochId,\\n            disputer: disputer,\\n            disputeType: DisputeType.ORACLE_FAULT,\\n            evidenceHash: evidenceHash,\\n            bondId: bondId,\\n            submittedBlock: block.number,\\n            status: DisputeStatus.Pending,\\n            evidence: evidence\\n        });\\n\\n        epochDisputes[epochId].push(disputeCounter);\\n\\n        emit DisputeCreated(disputeCounter, epochId, disputer, DisputeType.ORACLE_FAULT, evidenceHash);\\n    }\\n\\n    function submitDispute(\\n        uint32 epochId,\\n        DisputeType disputeType,\\n        bytes32 evidenceHash\\n    ) external payable returns (uint256) {\\n        require(msg.value > 0, \\\"Bond required\\\");\\n\\n        (\\n            bytes32 merkleRoot,\\n            ,\\n            ,\\n            ,\\n            ,\\n            bool finalized,\\n        ) = blancCore.getEpochData(epochId);\\n\\n        require(merkleRoot != bytes32(0), \\\"No provisional settlement\\\");\\n        require(!finalized, \\\"Epoch already finalized\\\");\\n\\n        uint256 bondId = bondVault.depositDisputeBond{value: msg.value}(epochId);\\n\\n        disputeCounter++;\\n\\n        disputes[disputeCounter] = Dispute({\\n            epochId: epochId,\\n            disputer: msg.sender,\\n            disputeType: disputeType,\\n            evidenceHash: evidenceHash,\\n            bondId: bondId,\\n            submittedBlock: block.number,\\n            status: DisputeStatus.Pending,\\n            evidence: \\\"\\\"\\n        });\\n\\n        epochDisputes[epochId].push(disputeCounter);\\n\\n        emit DisputeCreated(disputeCounter, epochId, msg.sender, disputeType, evidenceHash);\\n\\n        return disputeCounter;\\n    }\\n\\n    function submitEvidence(uint256 disputeId, bytes calldata evidence) external {\\n        Dispute storage dispute = disputes[disputeId];\\n        require(dispute.disputer == msg.sender, \\\"Not disputer\\\");\\n        require(dispute.status == DisputeStatus.Pending, \\\"Dispute not pending\\\");\\n        require(keccak256(evidence) == dispute.evidenceHash, \\\"Evidence hash mismatch\\\");\\n\\n        dispute.evidence = evidence;\\n\\n        emit EvidenceSubmitted(disputeId, evidence);\\n    }\\n\\n    function resolveDispute(uint256 disputeId) external {\\n        Dispute storage dispute = disputes[disputeId];\\n        require(dispute.status == DisputeStatus.Pending, \\\"Dispute not pending\\\");\\n\\n        bool isValid = _validateDispute(disputeId);\\n\\n        if (isValid) {\\n            dispute.status = DisputeStatus.Validated;\\n            \\n            blancCore.invalidateEpoch(dispute.epochId);\\n\\n            uint256 reward = _calculateReward(dispute.disputeType);\\n            bondVault.returnDisputeBond(dispute.bondId, reward);\\n\\n            if (dispute.disputeType == DisputeType.ORACLE_FAULT) {\\n                _handleOracleFault(dispute);\\n            } else {\\n                _handleBatcherFault(dispute);\\n            }\\n\\n            emit DisputeResolved(disputeId, true);\\n        } else {\\n            dispute.status = DisputeStatus.Rejected;\\n            bondVault.slashDisputeBond(dispute.bondId);\\n\\n            emit DisputeResolved(disputeId, false);\\n        }\\n    }\\n\\n    function _validateDispute(uint256 disputeId) internal view returns (bool) {\\n        Dispute storage dispute = disputes[disputeId];\\n\\n        if (dispute.disputeType == DisputeType.ORACLE_FAULT) {\\n            return _validateOracleFault(dispute);\\n        } else if (dispute.disputeType == DisputeType.MATCH_FAULT) {\\n            return _validateMatchFault(dispute);\\n        } else if (dispute.disputeType == DisputeType.INCLUSION_FAULT) {\\n            return _validateInclusionFault(dispute);\\n        }\\n\\n        return false;\\n    }\\n\\n    function _validateOracleFault(Dispute storage dispute) internal view returns (bool) {\\n        (\\n            ,\\n            uint256 clearingPrice,\\n            ,\\n            ,\\n            ,\\n            ,\\n        ) = blancCore.getEpochData(dispute.epochId);\\n\\n        uint256 oraclePrice = oracleManager.getEpochPrice(dispute.epochId);\\n\\n        if (oraclePrice == 0) {\\n            return false;\\n        }\\n\\n        uint256 deviation;\\n        if (clearingPrice > oraclePrice) {\\n            deviation = ((clearingPrice - oraclePrice) * 1e6) / oraclePrice;\\n        } else {\\n            deviation = ((oraclePrice - clearingPrice) * 1e6) / oraclePrice;\\n        }\\n\\n        return deviation > MAX_DEVIATION;\\n    }\\n\\n    function _validateMatchFault(Dispute storage dispute) internal view returns (bool) {\\n        return dispute.evidence.length > 0;\\n    }\\n\\n    function _validateInclusionFault(Dispute storage dispute) internal view returns (bool) {\\n        return dispute.evidence.length > 0;\\n    }\\n\\n    function _handleOracleFault(Dispute storage dispute) internal {\\n        if (dispute.evidence.length >= 20) {\\n            bytes memory evidence = dispute.evidence;\\n            bytes20 addrBytes;\\n            assembly {\\n                addrBytes := mload(add(evidence, 32))\\n            }\\n            address faultyOracle = address(addrBytes);\\n            oracleManager.slashOracle(faultyOracle, 0.5 ether);\\n        }\\n    }\\n\\n    function _handleBatcherFault(Dispute storage) internal {\\n        bondVault.slashBatcherBond(batcher, 0.1 ether, address(0));\\n    }\\n\\n    function _calculateReward(DisputeType) internal pure returns (uint256) {\\n        return 0.05 ether;\\n    }\\n\\n    function getDisputeStatus(uint256 disputeId) external view returns (DisputeStatus) {\\n        return disputes[disputeId].status;\\n    }\\n\\n    function getDispute(uint256 disputeId) external view returns (\\n        uint32 epochId,\\n        address disputer,\\n        DisputeType disputeType,\\n        bytes32 evidenceHash,\\n        uint256 bondId,\\n        uint256 submittedBlock,\\n        DisputeStatus status\\n    ) {\\n        Dispute storage d = disputes[disputeId];\\n        return (d.epochId, d.disputer, d.disputeType, d.evidenceHash, d.bondId, d.submittedBlock, d.status);\\n    }\\n\\n    function getEpochDisputes(uint32 epochId) external view returns (uint256[] memory) {\\n        return epochDisputes[epochId];\\n    }\\n}\\n\\n\",\"keccak256\":\"0x94822d348611e115d345a2386eb7b00efa0ff87ba72c9996628113472a688e76\",\"license\":\"MIT\"}},\"version\":1}",
+  "bytecode": "0x608060405234801561001057600080fd5b50600080546001600160a01b03191633179055611dcb806100326000396000f3fe6080604052600436106101345760003560e01c80638639140b116100ab578063a07b375a1161006f578063a07b375a14610383578063b05f233a146103a3578063c2b7b868146103ba578063e3a96cbd146103da578063f0d1dc001461045a578063fe6519271461046f57600080fd5b80638639140b146102f05780638da5cb5b14610303578063929e2e081461032357806393c7a71b14610343578063990826b31461036357600080fd5b80634e96ae50116100fd5780634e96ae5014610218578063564a565d14610238578063565d878c1461026c57806363c4a66a1461028c5780637d36f4d31461029f5780637f9b11b9146102c357600080fd5b80627cb00514610139578063025a3a2914610176578063058a8e5f146101965780630c6d2ce7146101b857806320f7aa3f146101d8575b600080fd5b34801561014557600080fd5b50600154610159906001600160a01b031681565b6040516001600160a01b0390911681526020015b60405180910390f35b34801561018257600080fd5b50600454610159906001600160a01b031681565b3480156101a257600080fd5b506101b66101b13660046116a2565b610485565b005b3480156101c457600080fd5b506101b66101d33660046116a2565b6104da565b3480156101e457600080fd5b5061020b6101f33660046116bd565b60009081526006602052604090206004015460ff1690565b60405161016d9190611700565b34801561022457600080fd5b506101b66102333660046116a2565b610526565b34801561024457600080fd5b506102586102533660046116bd565b610572565b60405161016d989796959493929190611724565b34801561027857600080fd5b50600254610159906001600160a01b031681565b6101b661029a366004611826565b610656565b3480156102ab57600080fd5b506102b560055481565b60405190815260200161016d565b3480156102cf57600080fd5b506102e36102de366004611887565b610a2b565b60405161016d91906118a2565b6102b56102fe3660046118e6565b610a94565b34801561030f57600080fd5b50600054610159906001600160a01b031681565b34801561032f57600080fd5b506101b661033e3660046116a2565b610e28565b34801561034f57600080fd5b506101b661035e366004611929565b610e74565b34801561036f57600080fd5b50600354610159906001600160a01b031681565b34801561038f57600080fd5b506102b561039e366004611975565b610fe3565b3480156103af57600080fd5b506102b5620186a081565b3480156103c657600080fd5b506101b66103d53660046116bd565b611014565b3480156103e657600080fd5b506104476103f53660046116bd565b6000908152600660205260409020805460018201546002830154600384015460049094015463ffffffff84169564010000000085046001600160a01b031695600160c01b90950460ff90811695921690565b60405161016d979695949392919061199f565b34801561046657600080fd5b506102b5603281565b34801561047b57600080fd5b506102b561138881565b6000546001600160a01b031633146104b85760405162461bcd60e51b81526004016104af906119f3565b60405180910390fd5b600480546001600160a01b0319166001600160a01b0392909216919091179055565b6000546001600160a01b031633146105045760405162461bcd60e51b81526004016104af906119f3565b600380546001600160a01b0319166001600160a01b0392909216919091179055565b6000546001600160a01b031633146105505760405162461bcd60e51b81526004016104af906119f3565b600180546001600160a01b0319166001600160a01b0392909216919091179055565b60066020526000908152604090208054600182015460028301546003840154600485015460058601805463ffffffff8716976001600160a01b036401000000008904169760ff600160c01b909104811697969594169290916105d390611a16565b80601f01602080910402602001604051908101604052809291908181526020018280546105ff90611a16565b801561064c5780601f106106215761010080835404028352916020019161064c565b820191906000526020600020905b81548152906001019060200180831161062f57829003601f168201915b5050505050905088565b600034116106965760405162461bcd60e51b815260206004820152600d60248201526c109bdb99081c995c5d5a5c9959609a1b60448201526064016104af565b60015460405163f2ae9d0b60e01b815263ffffffff8616600482015260009182916001600160a01b039091169063f2ae9d0b9060240160e060405180830381865afa1580156106e9573d6000803e3d6000fd5b505050506040513d601f19601f8201168201806040525081019061070d9190611a60565b5095505050505091506000801b82036107645760405162461bcd60e51b8152602060048201526019602482015278139bc81c1c9bdd9a5cda5bdb985b081cd95d1d1b195b595b9d603a1b60448201526064016104af565b80156107ac5760405162461bcd60e51b8152602060048201526017602482015276115c1bd8da08185b1c9958591e48199a5b985b1a5e9959604a1b60448201526064016104af565b600354604051638e6becc960e01b815263ffffffff881660048201526000916001600160a01b031690638e6becc990349060240160206040518083038185885af11580156107fe573d6000803e3d6000fd5b50505050506040513d601f19601f820116820180604052508101906108239190611ac3565b60058054919250600061083583611af2565b91905055506000858560405161084c929190611b0b565b604080519182900382206101008301825263ffffffff8b1683526001600160a01b038a166020840152925081016000815260208101839052604081018490524360608201526080016000815260200187878080601f016020809104026020016040519081016040528093929190818152602001838380828437600092018290525093909452505060055481526006602090815260409182902084518154928601516001600160a01b0316640100000000026001600160c01b031990931663ffffffff90911617919091178082559184015190925090829060ff60c01b1916600160c01b836002811115610941576109416116d6565b0217905550606082015181600101556080820151816002015560a0820151816003015560c08201518160040160006101000a81548160ff0219169083600381111561098e5761098e6116d6565b021790555060e082015160058201906109a79082611b7f565b50505063ffffffff8816600081815260076020908152604080832060058054825460018101845592865293852090910192909255905490516001600160a01b038b1693927f524951dcf3b0673a0679137ef47f79341d6fde95eeb0d4f5b6114e36fbcb486091610a1991908790611c3f565b60405180910390a45050505050505050565b63ffffffff8116600090815260076020908152604091829020805483518184028101840190945280845260609392830182828015610a8857602002820191906000526020600020905b815481526020019060010190808311610a74575b50505050509050919050565b6000803411610ad55760405162461bcd60e51b815260206004820152600d60248201526c109bdb99081c995c5d5a5c9959609a1b60448201526064016104af565b60015460405163f2ae9d0b60e01b815263ffffffff8616600482015260009182916001600160a01b039091169063f2ae9d0b9060240160e060405180830381865afa158015610b28573d6000803e3d6000fd5b505050506040513d601f19601f82011682018060405250810190610b4c9190611a60565b5095505050505091506000801b8203610ba35760405162461bcd60e51b8152602060048201526019602482015278139bc81c1c9bdd9a5cda5bdb985b081cd95d1d1b195b595b9d603a1b60448201526064016104af565b8015610beb5760405162461bcd60e51b8152602060048201526017602482015276115c1bd8da08185b1c9958591e48199a5b985b1a5e9959604a1b60448201526064016104af565b600354604051638e6becc960e01b815263ffffffff881660048201526000916001600160a01b031690638e6becc990349060240160206040518083038185885af1158015610c3d573d6000803e3d6000fd5b50505050506040513d601f19601f82011682018060405250810190610c629190611ac3565b600580549192506000610c7483611af2565b9091555050604080516101008101825263ffffffff89168152336020820152908101876002811115610ca857610ca86116d6565b815260208101879052604081018390524360608201526080016000815260408051602081810183526000808352938101919091526005548352600681529181902083518154938501516001600160a01b0316640100000000026001600160c01b031990941663ffffffff90911617929092178083559083015190829060ff60c01b1916600160c01b836002811115610d4257610d426116d6565b0217905550606082015181600101556080820151816002015560a0820151816003015560c08201518160040160006101000a81548160ff02191690836003811115610d8f57610d8f6116d6565b021790555060e08201516005820190610da89082611b7f565b50505063ffffffff8716600081815260076020908152604080832060058054825460018101845592865293909420019190915590549051339291907f524951dcf3b0673a0679137ef47f79341d6fde95eeb0d4f5b6114e36fbcb486090610e12908b908b90611c3f565b60405180910390a4505060055495945050505050565b6000546001600160a01b03163314610e525760405162461bcd60e51b81526004016104af906119f3565b600280546001600160a01b0319166001600160a01b0392909216919091179055565b6000838152600660205260409020805464010000000090046001600160a01b03163314610ed25760405162461bcd60e51b815260206004820152600c60248201526b2737ba103234b9b83aba32b960a11b60448201526064016104af565b6000600482015460ff166003811115610eed57610eed6116d6565b14610f305760405162461bcd60e51b815260206004820152601360248201527244697370757465206e6f742070656e64696e6760681b60448201526064016104af565b80600101548383604051610f45929190611b0b565b604051809103902014610f935760405162461bcd60e51b815260206004820152601660248201527508aecd2c8cadcc6ca40d0c2e6d040dad2e6dac2e8c6d60531b60448201526064016104af565b60058101610fa2838583611c5a565b50837ff262194adb7f75fb8c07e3e77b92237ccbf8a927da7cc5db697e231b03f5584d8484604051610fd5929190611d1a565b60405180910390a250505050565b60076020528160005260406000208181548110610fff57600080fd5b90600052602060002001600091509150505481565b600081815260066020526040812090600482015460ff16600381111561103c5761103c6116d6565b1461107f5760405162461bcd60e51b815260206004820152601360248201527244697370757465206e6f742070656e64696e6760681b60448201526064016104af565b600061108a836112a8565b905080156111fc576004828101805460ff19166001908117909155548354604051633a96596960e21b815263ffffffff909116928101929092526001600160a01b03169063ea5965a490602401600060405180830381600087803b1580156110f157600080fd5b505af1158015611105573d6000803e3d6000fd5b506000925066b1a2bc2ec50000915061111b9050565b6003546002850154604051634e90a6fb60e01b81526004810191909152602481018390529192506001600160a01b031690634e90a6fb90604401600060405180830381600087803b15801561116f57600080fd5b505af1158015611183573d6000803e3d6000fd5b5060009250611190915050565b8354600160c01b900460ff1660028111156111ad576111ad6116d6565b036111c0576111bb8361134c565b6111c9565b6111c983611474565b6040516001815284907f5a87909bff68caaaaf0b3fd9c74eeccc928832f879315e5c6fb7a73612f26c0c90602001610fd5565b6004828101805460ff1916600290811790915560035490840154604051633701bf9160e01b8152928301526001600160a01b031690633701bf9190602401600060405180830381600087803b15801561125457600080fd5b505af1158015611268573d6000803e3d6000fd5b5050604051600081528592507f5a87909bff68caaaaf0b3fd9c74eeccc928832f879315e5c6fb7a73612f26c0c915060200160405180910390a25b505050565b6000818152600660205260408120818154600160c01b900460ff1660028111156112d4576112d46116d6565b036112e9576112e2816114f1565b9392505050565b60018154600160c01b900460ff166002811115611308576113086116d6565b03611316576112e28161166a565b60028154600160c01b900460ff166002811115611335576113356116d6565b03611343576112e28161166a565b50600092915050565b601481600501805461135d90611a16565b90501061147157600081600501805461137590611a16565b80601f01602080910402602001604051908101604052809291908181526020018280546113a190611a16565b80156113ee5780601f106113c3576101008083540402835291602001916113ee565b820191906000526020600020905b8154815290600101906020018083116113d157829003601f168201915b505050506020820151600254604051635a0785d960e11b8152606083901c600482018190526706f05b59d3b200006024830152949550919392506001600160a01b03169063b40f0bb290604401600060405180830381600087803b15801561145557600080fd5b505af1158015611469573d6000803e3d6000fd5b505050505050505b50565b6003546004805460405163447ce24b60e11b81526001600160a01b039182169281019290925267016345785d8a0000602483015260006044830152909116906388f9c49690606401600060405180830381600087803b1580156114d657600080fd5b505af11580156114ea573d6000803e3d6000fd5b5050505050565b600154815460405163f2ae9d0b60e01b815263ffffffff909116600482015260009182916001600160a01b039091169063f2ae9d0b9060240160e060405180830381865afa158015611547573d6000803e3d6000fd5b505050506040513d601f19601f8201168201806040525081019061156b9190611a60565b5050600254885460405163b1f6909960e01b815263ffffffff9091166004820152949650600095506001600160a01b03169363b1f69099935060240191506115b09050565b602060405180830381865afa1580156115cd573d6000803e3d6000fd5b505050506040513d601f19601f820116820180604052508101906115f19190611ac3565b905080600003611605575060009392505050565b600081831115611638578161161a8185611d49565b61162790620f4240611d5c565b6116319190611d73565b905061165d565b816116438482611d49565b61165090620f4240611d5c565b61165a9190611d73565b90505b620186a010949350505050565b60008082600501805461167c90611a16565b9050119050919050565b80356001600160a01b038116811461169d57600080fd5b919050565b6000602082840312156116b457600080fd5b6112e282611686565b6000602082840312156116cf57600080fd5b5035919050565b634e487b7160e01b600052602160045260246000fd5b600481106116fc576116fc6116d6565b9052565b6020810161170e82846116ec565b92915050565b600381106116fc576116fc6116d6565b600061010063ffffffff8b168352602060018060a01b038b168185015261174e604085018b611714565b8860608501528760808501528660a085015261176d60c08501876116ec565b8160e085015284518083860152600092505b8083101561179e5785830182015185840161012001529181019161177f565b6101209250600083828701015282601f19601f83011686010193505050509998505050505050505050565b803563ffffffff8116811461169d57600080fd5b60008083601f8401126117ef57600080fd5b50813567ffffffffffffffff81111561180757600080fd5b60208301915083602082850101111561181f57600080fd5b9250929050565b6000806000806060858703121561183c57600080fd5b611845856117c9565b935061185360208601611686565b9250604085013567ffffffffffffffff81111561186f57600080fd5b61187b878288016117dd565b95989497509550505050565b60006020828403121561189957600080fd5b6112e2826117c9565b6020808252825182820181905260009190848201906040850190845b818110156118da578351835292840192918401916001016118be565b50909695505050505050565b6000806000606084860312156118fb57600080fd5b611904846117c9565b925060208401356003811061191857600080fd5b929592945050506040919091013590565b60008060006040848603121561193e57600080fd5b83359250602084013567ffffffffffffffff81111561195c57600080fd5b611968868287016117dd565b9497909650939450505050565b6000806040838503121561198857600080fd5b611991836117c9565b946020939093013593505050565b63ffffffff881681526001600160a01b038716602082015260e081016119c86040830188611714565b8560608301528460808301528360a08301526119e760c08301846116ec565b98975050505050505050565b6020808252600990820152682737ba1037bbb732b960b91b604082015260600190565b600181811c90821680611a2a57607f821691505b602082108103611a4a57634e487b7160e01b600052602260045260246000fd5b50919050565b8051801515811461169d57600080fd5b600080600080600080600060e0888a031215611a7b57600080fd5b8751965060208801519550604088015194506060880151935060808801519250611aa760a08901611a50565b9150611ab560c08901611a50565b905092959891949750929550565b600060208284031215611ad557600080fd5b5051919050565b634e487b7160e01b600052601160045260246000fd5b600060018201611b0457611b04611adc565b5060010190565b8183823760009101908152919050565b634e487b7160e01b600052604160045260246000fd5b601f8211156112a357600081815260208120601f850160051c81016020861015611b585750805b601f850160051c820191505b81811015611b7757828155600101611b64565b505050505050565b815167ffffffffffffffff811115611b9957611b99611b1b565b611bad81611ba78454611a16565b84611b31565b602080601f831160018114611be25760008415611bca5750858301515b600019600386901b1c1916600185901b178555611b77565b600085815260208120601f198616915b82811015611c1157888601518255948401946001909101908401611bf2565b5085821015611c2f5787850151600019600388901b60f8161c191681555b5050505050600190811b01905550565b60408101611c4d8285611714565b8260208301529392505050565b67ffffffffffffffff831115611c7257611c72611b1b565b611c8683611c808354611a16565b83611b31565b6000601f841160018114611cba5760008515611ca25750838201355b600019600387901b1c1916600186901b1783556114ea565b600083815260209020601f19861690835b82811015611ceb5786850135825560209485019460019092019101611ccb565b5086821015611d085760001960f88860031b161c19848701351681555b505060018560011b0183555050505050565b60208152816020820152818360408301376000818301604090810191909152601f909201601f19160101919050565b8181038181111561170e5761170e611adc565b808202811582820484141761170e5761170e611adc565b600082611d9057634e487b7160e01b600052601260045260246000fd5b50049056fea2646970667358221220675ff55b22b50bb4c9ae8332f1b993b1784acdf197999ed4ef11b4985a96bd6464736f6c63430008140033",
+  "deployedBytecode": "0x6080604052600436106101345760003560e01c80638639140b116100ab578063a07b375a1161006f578063a07b375a14610383578063b05f233a146103a3578063c2b7b868146103ba578063e3a96cbd146103da578063f0d1dc001461045a578063fe6519271461046f57600080fd5b80638639140b146102f05780638da5cb5b14610303578063929e2e081461032357806393c7a71b14610343578063990826b31461036357600080fd5b80634e96ae50116100fd5780634e96ae5014610218578063564a565d14610238578063565d878c1461026c57806363c4a66a1461028c5780637d36f4d31461029f5780637f9b11b9146102c357600080fd5b80627cb00514610139578063025a3a2914610176578063058a8e5f146101965780630c6d2ce7146101b857806320f7aa3f146101d8575b600080fd5b34801561014557600080fd5b50600154610159906001600160a01b031681565b6040516001600160a01b0390911681526020015b60405180910390f35b34801561018257600080fd5b50600454610159906001600160a01b031681565b3480156101a257600080fd5b506101b66101b13660046116a2565b610485565b005b3480156101c457600080fd5b506101b66101d33660046116a2565b6104da565b3480156101e457600080fd5b5061020b6101f33660046116bd565b60009081526006602052604090206004015460ff1690565b60405161016d9190611700565b34801561022457600080fd5b506101b66102333660046116a2565b610526565b34801561024457600080fd5b506102586102533660046116bd565b610572565b60405161016d989796959493929190611724565b34801561027857600080fd5b50600254610159906001600160a01b031681565b6101b661029a366004611826565b610656565b3480156102ab57600080fd5b506102b560055481565b60405190815260200161016d565b3480156102cf57600080fd5b506102e36102de366004611887565b610a2b565b60405161016d91906118a2565b6102b56102fe3660046118e6565b610a94565b34801561030f57600080fd5b50600054610159906001600160a01b031681565b34801561032f57600080fd5b506101b661033e3660046116a2565b610e28565b34801561034f57600080fd5b506101b661035e366004611929565b610e74565b34801561036f57600080fd5b50600354610159906001600160a01b031681565b34801561038f57600080fd5b506102b561039e366004611975565b610fe3565b3480156103af57600080fd5b506102b5620186a081565b3480156103c657600080fd5b506101b66103d53660046116bd565b611014565b3480156103e657600080fd5b506104476103f53660046116bd565b6000908152600660205260409020805460018201546002830154600384015460049094015463ffffffff84169564010000000085046001600160a01b031695600160c01b90950460ff90811695921690565b60405161016d979695949392919061199f565b34801561046657600080fd5b506102b5603281565b34801561047b57600080fd5b506102b561138881565b6000546001600160a01b031633146104b85760405162461bcd60e51b81526004016104af906119f3565b60405180910390fd5b600480546001600160a01b0319166001600160a01b0392909216919091179055565b6000546001600160a01b031633146105045760405162461bcd60e51b81526004016104af906119f3565b600380546001600160a01b0319166001600160a01b0392909216919091179055565b6000546001600160a01b031633146105505760405162461bcd60e51b81526004016104af906119f3565b600180546001600160a01b0319166001600160a01b0392909216919091179055565b60066020526000908152604090208054600182015460028301546003840154600485015460058601805463ffffffff8716976001600160a01b036401000000008904169760ff600160c01b909104811697969594169290916105d390611a16565b80601f01602080910402602001604051908101604052809291908181526020018280546105ff90611a16565b801561064c5780601f106106215761010080835404028352916020019161064c565b820191906000526020600020905b81548152906001019060200180831161062f57829003601f168201915b5050505050905088565b600034116106965760405162461bcd60e51b815260206004820152600d60248201526c109bdb99081c995c5d5a5c9959609a1b60448201526064016104af565b60015460405163f2ae9d0b60e01b815263ffffffff8616600482015260009182916001600160a01b039091169063f2ae9d0b9060240160e060405180830381865afa1580156106e9573d6000803e3d6000fd5b505050506040513d601f19601f8201168201806040525081019061070d9190611a60565b5095505050505091506000801b82036107645760405162461bcd60e51b8152602060048201526019602482015278139bc81c1c9bdd9a5cda5bdb985b081cd95d1d1b195b595b9d603a1b60448201526064016104af565b80156107ac5760405162461bcd60e51b8152602060048201526017602482015276115c1bd8da08185b1c9958591e48199a5b985b1a5e9959604a1b60448201526064016104af565b600354604051638e6becc960e01b815263ffffffff881660048201526000916001600160a01b031690638e6becc990349060240160206040518083038185885af11580156107fe573d6000803e3d6000fd5b50505050506040513d601f19601f820116820180604052508101906108239190611ac3565b60058054919250600061083583611af2565b91905055506000858560405161084c929190611b0b565b604080519182900382206101008301825263ffffffff8b1683526001600160a01b038a166020840152925081016000815260208101839052604081018490524360608201526080016000815260200187878080601f016020809104026020016040519081016040528093929190818152602001838380828437600092018290525093909452505060055481526006602090815260409182902084518154928601516001600160a01b0316640100000000026001600160c01b031990931663ffffffff90911617919091178082559184015190925090829060ff60c01b1916600160c01b836002811115610941576109416116d6565b0217905550606082015181600101556080820151816002015560a0820151816003015560c08201518160040160006101000a81548160ff0219169083600381111561098e5761098e6116d6565b021790555060e082015160058201906109a79082611b7f565b50505063ffffffff8816600081815260076020908152604080832060058054825460018101845592865293852090910192909255905490516001600160a01b038b1693927f524951dcf3b0673a0679137ef47f79341d6fde95eeb0d4f5b6114e36fbcb486091610a1991908790611c3f565b60405180910390a45050505050505050565b63ffffffff8116600090815260076020908152604091829020805483518184028101840190945280845260609392830182828015610a8857602002820191906000526020600020905b815481526020019060010190808311610a74575b50505050509050919050565b6000803411610ad55760405162461bcd60e51b815260206004820152600d60248201526c109bdb99081c995c5d5a5c9959609a1b60448201526064016104af565b60015460405163f2ae9d0b60e01b815263ffffffff8616600482015260009182916001600160a01b039091169063f2ae9d0b9060240160e060405180830381865afa158015610b28573d6000803e3d6000fd5b505050506040513d601f19601f82011682018060405250810190610b4c9190611a60565b5095505050505091506000801b8203610ba35760405162461bcd60e51b8152602060048201526019602482015278139bc81c1c9bdd9a5cda5bdb985b081cd95d1d1b195b595b9d603a1b60448201526064016104af565b8015610beb5760405162461bcd60e51b8152602060048201526017602482015276115c1bd8da08185b1c9958591e48199a5b985b1a5e9959604a1b60448201526064016104af565b600354604051638e6becc960e01b815263ffffffff881660048201526000916001600160a01b031690638e6becc990349060240160206040518083038185885af1158015610c3d573d6000803e3d6000fd5b50505050506040513d601f19601f82011682018060405250810190610c629190611ac3565b600580549192506000610c7483611af2565b9091555050604080516101008101825263ffffffff89168152336020820152908101876002811115610ca857610ca86116d6565b815260208101879052604081018390524360608201526080016000815260408051602081810183526000808352938101919091526005548352600681529181902083518154938501516001600160a01b0316640100000000026001600160c01b031990941663ffffffff90911617929092178083559083015190829060ff60c01b1916600160c01b836002811115610d4257610d426116d6565b0217905550606082015181600101556080820151816002015560a0820151816003015560c08201518160040160006101000a81548160ff02191690836003811115610d8f57610d8f6116d6565b021790555060e08201516005820190610da89082611b7f565b50505063ffffffff8716600081815260076020908152604080832060058054825460018101845592865293909420019190915590549051339291907f524951dcf3b0673a0679137ef47f79341d6fde95eeb0d4f5b6114e36fbcb486090610e12908b908b90611c3f565b60405180910390a4505060055495945050505050565b6000546001600160a01b03163314610e525760405162461bcd60e51b81526004016104af906119f3565b600280546001600160a01b0319166001600160a01b0392909216919091179055565b6000838152600660205260409020805464010000000090046001600160a01b03163314610ed25760405162461bcd60e51b815260206004820152600c60248201526b2737ba103234b9b83aba32b960a11b60448201526064016104af565b6000600482015460ff166003811115610eed57610eed6116d6565b14610f305760405162461bcd60e51b815260206004820152601360248201527244697370757465206e6f742070656e64696e6760681b60448201526064016104af565b80600101548383604051610f45929190611b0b565b604051809103902014610f935760405162461bcd60e51b815260206004820152601660248201527508aecd2c8cadcc6ca40d0c2e6d040dad2e6dac2e8c6d60531b60448201526064016104af565b60058101610fa2838583611c5a565b50837ff262194adb7f75fb8c07e3e77b92237ccbf8a927da7cc5db697e231b03f5584d8484604051610fd5929190611d1a565b60405180910390a250505050565b60076020528160005260406000208181548110610fff57600080fd5b90600052602060002001600091509150505481565b600081815260066020526040812090600482015460ff16600381111561103c5761103c6116d6565b1461107f5760405162461bcd60e51b815260206004820152601360248201527244697370757465206e6f742070656e64696e6760681b60448201526064016104af565b600061108a836112a8565b905080156111fc576004828101805460ff19166001908117909155548354604051633a96596960e21b815263ffffffff909116928101929092526001600160a01b03169063ea5965a490602401600060405180830381600087803b1580156110f157600080fd5b505af1158015611105573d6000803e3d6000fd5b506000925066b1a2bc2ec50000915061111b9050565b6003546002850154604051634e90a6fb60e01b81526004810191909152602481018390529192506001600160a01b031690634e90a6fb90604401600060405180830381600087803b15801561116f57600080fd5b505af1158015611183573d6000803e3d6000fd5b5060009250611190915050565b8354600160c01b900460ff1660028111156111ad576111ad6116d6565b036111c0576111bb8361134c565b6111c9565b6111c983611474565b6040516001815284907f5a87909bff68caaaaf0b3fd9c74eeccc928832f879315e5c6fb7a73612f26c0c90602001610fd5565b6004828101805460ff1916600290811790915560035490840154604051633701bf9160e01b8152928301526001600160a01b031690633701bf9190602401600060405180830381600087803b15801561125457600080fd5b505af1158015611268573d6000803e3d6000fd5b5050604051600081528592507f5a87909bff68caaaaf0b3fd9c74eeccc928832f879315e5c6fb7a73612f26c0c915060200160405180910390a25b505050565b6000818152600660205260408120818154600160c01b900460ff1660028111156112d4576112d46116d6565b036112e9576112e2816114f1565b9392505050565b60018154600160c01b900460ff166002811115611308576113086116d6565b03611316576112e28161166a565b60028154600160c01b900460ff166002811115611335576113356116d6565b03611343576112e28161166a565b50600092915050565b601481600501805461135d90611a16565b90501061147157600081600501805461137590611a16565b80601f01602080910402602001604051908101604052809291908181526020018280546113a190611a16565b80156113ee5780601f106113c3576101008083540402835291602001916113ee565b820191906000526020600020905b8154815290600101906020018083116113d157829003601f168201915b505050506020820151600254604051635a0785d960e11b8152606083901c600482018190526706f05b59d3b200006024830152949550919392506001600160a01b03169063b40f0bb290604401600060405180830381600087803b15801561145557600080fd5b505af1158015611469573d6000803e3d6000fd5b505050505050505b50565b6003546004805460405163447ce24b60e11b81526001600160a01b039182169281019290925267016345785d8a0000602483015260006044830152909116906388f9c49690606401600060405180830381600087803b1580156114d657600080fd5b505af11580156114ea573d6000803e3d6000fd5b5050505050565b600154815460405163f2ae9d0b60e01b815263ffffffff909116600482015260009182916001600160a01b039091169063f2ae9d0b9060240160e060405180830381865afa158015611547573d6000803e3d6000fd5b505050506040513d601f19601f8201168201806040525081019061156b9190611a60565b5050600254885460405163b1f6909960e01b815263ffffffff9091166004820152949650600095506001600160a01b03169363b1f69099935060240191506115b09050565b602060405180830381865afa1580156115cd573d6000803e3d6000fd5b505050506040513d601f19601f820116820180604052508101906115f19190611ac3565b905080600003611605575060009392505050565b600081831115611638578161161a8185611d49565b61162790620f4240611d5c565b6116319190611d73565b905061165d565b816116438482611d49565b61165090620f4240611d5c565b61165a9190611d73565b90505b620186a010949350505050565b60008082600501805461167c90611a16565b9050119050919050565b80356001600160a01b038116811461169d57600080fd5b919050565b6000602082840312156116b457600080fd5b6112e282611686565b6000602082840312156116cf57600080fd5b5035919050565b634e487b7160e01b600052602160045260246000fd5b600481106116fc576116fc6116d6565b9052565b6020810161170e82846116ec565b92915050565b600381106116fc576116fc6116d6565b600061010063ffffffff8b168352602060018060a01b038b168185015261174e604085018b611714565b8860608501528760808501528660a085015261176d60c08501876116ec565b8160e085015284518083860152600092505b8083101561179e5785830182015185840161012001529181019161177f565b6101209250600083828701015282601f19601f83011686010193505050509998505050505050505050565b803563ffffffff8116811461169d57600080fd5b60008083601f8401126117ef57600080fd5b50813567ffffffffffffffff81111561180757600080fd5b60208301915083602082850101111561181f57600080fd5b9250929050565b6000806000806060858703121561183c57600080fd5b611845856117c9565b935061185360208601611686565b9250604085013567ffffffffffffffff81111561186f57600080fd5b61187b878288016117dd565b95989497509550505050565b60006020828403121561189957600080fd5b6112e2826117c9565b6020808252825182820181905260009190848201906040850190845b818110156118da578351835292840192918401916001016118be565b50909695505050505050565b6000806000606084860312156118fb57600080fd5b611904846117c9565b925060208401356003811061191857600080fd5b929592945050506040919091013590565b60008060006040848603121561193e57600080fd5b83359250602084013567ffffffffffffffff81111561195c57600080fd5b611968868287016117dd565b9497909650939450505050565b6000806040838503121561198857600080fd5b611991836117c9565b946020939093013593505050565b63ffffffff881681526001600160a01b038716602082015260e081016119c86040830188611714565b8560608301528460808301528360a08301526119e760c08301846116ec565b98975050505050505050565b6020808252600990820152682737ba1037bbb732b960b91b604082015260600190565b600181811c90821680611a2a57607f821691505b602082108103611a4a57634e487b7160e01b600052602260045260246000fd5b50919050565b8051801515811461169d57600080fd5b600080600080600080600060e0888a031215611a7b57600080fd5b8751965060208801519550604088015194506060880151935060808801519250611aa760a08901611a50565b9150611ab560c08901611a50565b905092959891949750929550565b600060208284031215611ad557600080fd5b5051919050565b634e487b7160e01b600052601160045260246000fd5b600060018201611b0457611b04611adc565b5060010190565b8183823760009101908152919050565b634e487b7160e01b600052604160045260246000fd5b601f8211156112a357600081815260208120601f850160051c81016020861015611b585750805b601f850160051c820191505b81811015611b7757828155600101611b64565b505050505050565b815167ffffffffffffffff811115611b9957611b99611b1b565b611bad81611ba78454611a16565b84611b31565b602080601f831160018114611be25760008415611bca5750858301515b600019600386901b1c1916600185901b178555611b77565b600085815260208120601f198616915b82811015611c1157888601518255948401946001909101908401611bf2565b5085821015611c2f5787850151600019600388901b60f8161c191681555b5050505050600190811b01905550565b60408101611c4d8285611714565b8260208301529392505050565b67ffffffffffffffff831115611c7257611c72611b1b565b611c8683611c808354611a16565b83611b31565b6000601f841160018114611cba5760008515611ca25750838201355b600019600387901b1c1916600186901b1783556114ea565b600083815260209020601f19861690835b82811015611ceb5786850135825560209485019460019092019101611ccb565b5086821015611d085760001960f88860031b161c19848701351681555b505060018560011b0183555050505050565b60208152816020820152818360408301376000818301604090810191909152601f909201601f19160101919050565b8181038181111561170e5761170e611adc565b808202811582820484141761170e5761170e611adc565b600082611d9057634e487b7160e01b600052601260045260246000fd5b50049056fea2646970667358221220675ff55b22b50bb4c9ae8332f1b993b1784acdf197999ed4ef11b4985a96bd6464736f6c63430008140033",
+  "devdoc": {
+    "kind": "dev",
+    "methods": {},
+    "version": 1
+  },
+  "userdoc": {
+    "kind": "user",
+    "methods": {},
+    "version": 1
+  },
+  "storageLayout": {
+    "storage": [
+      {
+        "astId": 5042,
+        "contract": "contracts/DisputeManager.sol:DisputeManager",
+        "label": "owner",
+        "offset": 0,
+        "slot": "0",
+        "type": "t_address"
+      },
+      {
+        "astId": 5045,
+        "contract": "contracts/DisputeManager.sol:DisputeManager",
+        "label": "blancCore",
+        "offset": 0,
+        "slot": "1",
+        "type": "t_contract(IBLANCCore)4978"
+      },
+      {
+        "astId": 5048,
+        "contract": "contracts/DisputeManager.sol:DisputeManager",
+        "label": "oracleManager",
+        "offset": 0,
+        "slot": "2",
+        "type": "t_contract(IOracleManager)4993"
+      },
+      {
+        "astId": 5051,
+        "contract": "contracts/DisputeManager.sol:DisputeManager",
+        "label": "bondVault",
+        "offset": 0,
+        "slot": "3",
+        "type": "t_contract(IBondVault)5022"
+      },
+      {
+        "astId": 5053,
+        "contract": "contracts/DisputeManager.sol:DisputeManager",
+        "label": "batcher",
+        "offset": 0,
+        "slot": "4",
+        "type": "t_address"
+      },
+      {
+        "astId": 5074,
+        "contract": "contracts/DisputeManager.sol:DisputeManager",
+        "label": "disputeCounter",
+        "offset": 0,
+        "slot": "5",
+        "type": "t_uint256"
+      },
+      {
+        "astId": 5079,
+        "contract": "contracts/DisputeManager.sol:DisputeManager",
+        "label": "disputes",
+        "offset": 0,
+        "slot": "6",
+        "type": "t_mapping(t_uint256,t_struct(Dispute)5072_storage)"
+      },
+      {
+        "astId": 5084,
+        "contract": "contracts/DisputeManager.sol:DisputeManager",
+        "label": "epochDisputes",
+        "offset": 0,
+        "slot": "7",
+        "type": "t_mapping(t_uint32,t_array(t_uint256)dyn_storage)"
+      }
+    ],
+    "types": {
+      "t_address": {
+        "encoding": "inplace",
+        "label": "address",
+        "numberOfBytes": "20"
+      },
+      "t_array(t_uint256)dyn_storage": {
+        "base": "t_uint256",
+        "encoding": "dynamic_array",
+        "label": "uint256[]",
+        "numberOfBytes": "32"
+      },
+      "t_bytes32": {
+        "encoding": "inplace",
+        "label": "bytes32",
+        "numberOfBytes": "32"
+      },
+      "t_bytes_storage": {
+        "encoding": "bytes",
+        "label": "bytes",
+        "numberOfBytes": "32"
+      },
+      "t_contract(IBLANCCore)4978": {
+        "encoding": "inplace",
+        "label": "contract IBLANCCore",
+        "numberOfBytes": "20"
+      },
+      "t_contract(IBondVault)5022": {
+        "encoding": "inplace",
+        "label": "contract IBondVault",
+        "numberOfBytes": "20"
+      },
+      "t_contract(IOracleManager)4993": {
+        "encoding": "inplace",
+        "label": "contract IOracleManager",
+        "numberOfBytes": "20"
+      },
+      "t_enum(DisputeStatus)5031": {
+        "encoding": "inplace",
+        "label": "enum DisputeManager.DisputeStatus",
+        "numberOfBytes": "1"
+      },
+      "t_enum(DisputeType)5026": {
+        "encoding": "inplace",
+        "label": "enum DisputeManager.DisputeType",
+        "numberOfBytes": "1"
+      },
+      "t_mapping(t_uint256,t_struct(Dispute)5072_storage)": {
+        "encoding": "mapping",
+        "key": "t_uint256",
+        "label": "mapping(uint256 => struct DisputeManager.Dispute)",
+        "numberOfBytes": "32",
+        "value": "t_struct(Dispute)5072_storage"
+      },
+      "t_mapping(t_uint32,t_array(t_uint256)dyn_storage)": {
+        "encoding": "mapping",
+        "key": "t_uint32",
+        "label": "mapping(uint32 => uint256[])",
+        "numberOfBytes": "32",
+        "value": "t_array(t_uint256)dyn_storage"
+      },
+      "t_struct(Dispute)5072_storage": {
+        "encoding": "inplace",
+        "label": "struct DisputeManager.Dispute",
+        "members": [
+          {
+            "astId": 5055,
+            "contract": "contracts/DisputeManager.sol:DisputeManager",
+            "label": "epochId",
+            "offset": 0,
+            "slot": "0",
+            "type": "t_uint32"
+          },
+          {
+            "astId": 5057,
+            "contract": "contracts/DisputeManager.sol:DisputeManager",
+            "label": "disputer",
+            "offset": 4,
+            "slot": "0",
+            "type": "t_address"
+          },
+          {
+            "astId": 5060,
+            "contract": "contracts/DisputeManager.sol:DisputeManager",
+            "label": "disputeType",
+            "offset": 24,
+            "slot": "0",
+            "type": "t_enum(DisputeType)5026"
+          },
+          {
+            "astId": 5062,
+            "contract": "contracts/DisputeManager.sol:DisputeManager",
+            "label": "evidenceHash",
+            "offset": 0,
+            "slot": "1",
+            "type": "t_bytes32"
+          },
+          {
+            "astId": 5064,
+            "contract": "contracts/DisputeManager.sol:DisputeManager",
+            "label": "bondId",
+            "offset": 0,
+            "slot": "2",
+            "type": "t_uint256"
+          },
+          {
+            "astId": 5066,
+            "contract": "contracts/DisputeManager.sol:DisputeManager",
+            "label": "submittedBlock",
+            "offset": 0,
+            "slot": "3",
+            "type": "t_uint256"
+          },
+          {
+            "astId": 5069,
+            "contract": "contracts/DisputeManager.sol:DisputeManager",
+            "label": "status",
+            "offset": 0,
+            "slot": "4",
+            "type": "t_enum(DisputeStatus)5031"
+          },
+          {
+            "astId": 5071,
+            "contract": "contracts/DisputeManager.sol:DisputeManager",
+            "label": "evidence",
+            "offset": 0,
+            "slot": "5",
+            "type": "t_bytes_storage"
+          }
+        ],
+        "numberOfBytes": "192"
+      },
+      "t_uint256": {
+        "encoding": "inplace",
+        "label": "uint256",
+        "numberOfBytes": "32"
+      },
+      "t_uint32": {
+        "encoding": "inplace",
+        "label": "uint32",
+        "numberOfBytes": "4"
+      }
+    }
+  }
+}

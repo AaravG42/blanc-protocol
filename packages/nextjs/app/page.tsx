@@ -1,80 +1,308 @@
 "use client";
 
 import Link from "next/link";
-import { Address } from "@scaffold-ui/components";
 import type { NextPage } from "next";
-import { hardhat } from "viem/chains";
 import { useAccount } from "wagmi";
-import { BugAntIcon, MagnifyingGlassIcon } from "@heroicons/react/24/outline";
-import { useTargetNetwork } from "~~/hooks/scaffold-eth";
+import { Address } from "@scaffold-ui/components";
+import { useScaffoldReadContract, useScaffoldEventHistory, useScaffoldWriteContract } from "~~/hooks/scaffold-eth";
+import { clearBlancStorage } from "~~/hooks/useNetworkAwareStorage";
+
+const phaseNames = ["Commit", "Reveal", "Published", "Challenge", "Disputed", "RecomputeRequired", "Finalized"];
 
 const Home: NextPage = () => {
   const { address: connectedAddress } = useAccount();
-  const { targetNetwork } = useTargetNetwork();
+
+  const { data: currentEpoch } = useScaffoldReadContract({
+    contractName: "BLANCCore",
+    functionName: "currentEpoch",
+  });
+
+  const { data: currentPhase } = useScaffoldReadContract({
+    contractName: "BLANCCore",
+    functionName: "currentPhase",
+    args: [currentEpoch ?? 1],
+  });
+
+  const { data: epochData } = useScaffoldReadContract({
+    contractName: "BLANCCore",
+    functionName: "getEpochData",
+    args: [currentEpoch ?? 1],
+  });
+
+  const { data: commitEndBlock } = useScaffoldReadContract({
+    contractName: "BLANCCore",
+    functionName: "getCommitEndBlock",
+  });
+
+  const { data: revealEndBlock } = useScaffoldReadContract({
+    contractName: "BLANCCore",
+    functionName: "getRevealEndBlock",
+  });
+
+  const { data: commitEvents } = useScaffoldEventHistory({
+    contractName: "BLANCCore",
+    eventName: "OrderCommitted",
+    fromBlock: 0n,
+    filters: { epochId: currentEpoch ?? 1 },
+  });
+
+  const { data: revealEvents } = useScaffoldEventHistory({
+    contractName: "BLANCCore",
+    eventName: "OrderRevealed",
+    fromBlock: 0n,
+    filters: { epochId: currentEpoch ?? 1 },
+  });
+
+  const { data: oraclePrice } = useScaffoldReadContract({
+    contractName: "OracleManager",
+    functionName: "getEpochPrice",
+    args: [currentEpoch ?? 1],
+  });
+
+  const { writeContractAsync: writeBLANCCore } = useScaffoldWriteContract({ contractName: "BLANCCore" });
+
+  const handleResetEpoch = async () => {
+    if (!confirm("Reset epoch start to current block? This will restart the current epoch in Commit phase and clear stored orders.")) {
+      return;
+    }
+    try {
+      await writeBLANCCore({
+        functionName: "resetEpochStart",
+      });
+      clearBlancStorage();
+    } catch (error) {
+      console.error("Failed to reset epoch:", error);
+    }
+  };
+
+  const handleFinalizeEpoch = async () => {
+    if (!currentEpoch) return;
+    if (!confirm(`Finalize epoch ${currentEpoch}? This will make the settlement final and allow claims.`)) {
+      return;
+    }
+    try {
+      await writeBLANCCore({
+        functionName: "finalizeEpoch",
+        args: [currentEpoch],
+      });
+    } catch (error) {
+      console.error("Failed to finalize epoch:", error);
+    }
+  };
 
   return (
-    <>
-      <div className="flex items-center flex-col grow pt-10">
-        <div className="px-5">
-          <h1 className="text-center">
-            <span className="block text-2xl mb-2">Welcome to</span>
-            <span className="block text-4xl font-bold">Scaffold-ETH 2</span>
-          </h1>
-          <div className="flex justify-center items-center space-x-2 flex-col">
-            <p className="my-2 font-medium">Connected Address:</p>
-            <Address
-              address={connectedAddress}
-              chain={targetNetwork}
-              blockExplorerAddressLink={
-                targetNetwork.id === hardhat.id ? `/blockexplorer/address/${connectedAddress}` : undefined
-              }
-            />
-          </div>
-
-          <p className="text-center text-lg">
-            Get started by editing{" "}
-            <code className="italic bg-base-300 text-base font-bold max-w-full break-words break-all inline-block">
-              packages/nextjs/app/page.tsx
-            </code>
-          </p>
-          <p className="text-center text-lg">
-            Edit your smart contract{" "}
-            <code className="italic bg-base-300 text-base font-bold max-w-full break-words break-all inline-block">
-              YourContract.sol
-            </code>{" "}
-            in{" "}
-            <code className="italic bg-base-300 text-base font-bold max-w-full break-words break-all inline-block">
-              packages/hardhat/contracts
-            </code>
+    <div className="flex flex-col items-center pt-10 px-4">
+      <div className="max-w-4xl w-full">
+        <div className="text-center mb-8">
+          <h1 className="text-5xl font-black tracking-tight text-base-content mb-2">BLANC</h1>
+          <p className="text-lg text-base-content/70">
+            Blockchain-Linked Adversarial-Neutral Commitments
           </p>
         </div>
 
-        <div className="grow bg-base-300 w-full mt-16 px-8 py-12">
-          <div className="flex justify-center items-center gap-12 flex-col md:flex-row">
-            <div className="flex flex-col bg-base-100 px-10 py-10 text-center items-center max-w-xs rounded-3xl">
-              <BugAntIcon className="h-8 w-8 fill-secondary" />
-              <p>
-                Tinker with your smart contract using the{" "}
-                <Link href="/debug" passHref className="link">
-                  Debug Contracts
-                </Link>{" "}
-                tab.
-              </p>
-            </div>
-            <div className="flex flex-col bg-base-100 px-10 py-10 text-center items-center max-w-xs rounded-3xl">
-              <MagnifyingGlassIcon className="h-8 w-8 fill-secondary" />
-              <p>
-                Explore your local transactions with the{" "}
-                <Link href="/blockexplorer" passHref className="link">
-                  Block Explorer
-                </Link>{" "}
-                tab.
-              </p>
+        {connectedAddress && (
+          <div className="flex justify-center mb-8">
+            <div className="bg-base-200 rounded-xl px-6 py-3">
+              <span className="text-sm text-base-content/60 mr-2">Connected:</span>
+              <Address address={connectedAddress} />
             </div>
           </div>
+        )}
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+          <div className="bg-base-200 rounded-2xl p-6 text-center">
+            <div className="text-base-content/60 text-sm uppercase tracking-wide mb-1">Epoch</div>
+            <div className="text-4xl font-bold text-primary">{currentEpoch?.toString() ?? "..."}</div>
+          </div>
+
+          <div className="bg-base-200 rounded-2xl p-6 text-center">
+            <div className="text-base-content/60 text-sm uppercase tracking-wide mb-1">Phase</div>
+            <div className="text-2xl font-bold">
+              {currentPhase !== undefined ? (
+                <span
+                  className={
+                    currentPhase === 0
+                      ? "text-green-500"
+                      : currentPhase === 1
+                        ? "text-yellow-500"
+                        : currentPhase === 3
+                          ? "text-orange-500"
+                          : currentPhase === 6
+                            ? "text-blue-500"
+                            : "text-base-content"
+                  }
+                >
+                  {phaseNames[currentPhase]}
+                </span>
+              ) : (
+                "..."
+              )}
+            </div>
+          </div>
+
+          <div className="bg-base-200 rounded-2xl p-6 text-center">
+            <div className="text-base-content/60 text-sm uppercase tracking-wide mb-1">Oracle Price</div>
+            <div className="text-2xl font-bold text-secondary">
+              {oraclePrice ? (Number(oraclePrice) / 1e6).toFixed(6) : "No reports"}
+            </div>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
+          <div className="bg-base-200 rounded-2xl p-6">
+            <div className="flex justify-between items-center mb-4">
+              <h3 className="text-lg font-semibold">Epoch Status</h3>
+              {currentPhase !== undefined && currentPhase !== 0 && epochData?.[0] === "0x0000000000000000000000000000000000000000000000000000000000000000" && (
+                <button
+                  onClick={handleResetEpoch}
+                  className="btn btn-sm btn-warning"
+                  title="Reset epoch start to current block (restarts in Commit phase)"
+                >
+                  Reset Epoch
+                </button>
+              )}
+            </div>
+            <div className="space-y-3">
+              <div className="flex justify-between">
+                <span className="text-base-content/60">Commits</span>
+                <span className="font-mono font-bold">{commitEvents?.length ?? 0}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-base-content/60">Reveals</span>
+                <span className="font-mono font-bold">{revealEvents?.length ?? 0}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-base-content/60">Commit End Block</span>
+                <span className="font-mono">{commitEndBlock?.toString() ?? "..."}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-base-content/60">Reveal End Block</span>
+                <span className="font-mono">{revealEndBlock?.toString() ?? "..."}</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="bg-base-200 rounded-2xl p-6">
+            <div className="flex justify-between items-center mb-4">
+              <h3 className="text-lg font-semibold">Settlement Data</h3>
+              {currentPhase === 3 && epochData?.[0] !== "0x0000000000000000000000000000000000000000000000000000000000000000" && !epochData?.[5] && (
+                <button
+                  onClick={handleFinalizeEpoch}
+                  className="btn btn-sm btn-success"
+                  title="Finalize epoch after challenge window"
+                >
+                  Finalize
+                </button>
+              )}
+            </div>
+            <div className="space-y-3">
+              <div className="flex justify-between">
+                <span className="text-base-content/60">Clearing Price</span>
+                <span className="font-mono">
+                  {epochData?.[1] ? (Number(epochData[1]) / 1e6).toFixed(6) : "Not set"}
+                </span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-base-content/60">Merkle Root</span>
+                <span className="font-mono text-xs">
+                  {epochData?.[0] && epochData[0] !== "0x0000000000000000000000000000000000000000000000000000000000000000"
+                    ? `${epochData[0].slice(0, 10)}...`
+                    : "Not published"}
+                </span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-base-content/60">Finalized</span>
+                <span className={epochData?.[5] ? "text-green-500 font-bold" : "text-base-content/40"}>
+                  {epochData?.[5] ? "Yes" : "No"}
+                </span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-base-content/60">Disputes</span>
+                <span className="font-mono">{epochData?.[4]?.toString() ?? "0"}</span>
+              </div>
+              {epochData?.[2] && epochData[0] !== "0x0000000000000000000000000000000000000000000000000000000000000000" && (
+                <div className="flex justify-between">
+                  <span className="text-base-content/60">Published Block</span>
+                  <span className="font-mono text-xs">{epochData[2]?.toString()}</span>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+
+        <Link
+          href="/test-panel"
+          className="block bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white rounded-2xl p-6 mb-8 text-center transition-all shadow-lg hover:shadow-xl"
+        >
+          <div className="text-3xl mb-2">🧪</div>
+          <div className="text-xl font-bold">Test Control Panel</div>
+          <div className="text-sm opacity-80 mt-1">Step through phases, commit orders, mine blocks, and test the full flow</div>
+        </Link>
+
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+          <Link
+            href="/commit"
+            className="bg-green-600 hover:bg-green-700 text-white rounded-xl p-4 text-center transition-colors"
+          >
+            <div className="text-2xl mb-1">📝</div>
+            <div className="font-semibold">Commit</div>
+          </Link>
+
+          <Link
+            href="/reveal"
+            className="bg-yellow-600 hover:bg-yellow-700 text-white rounded-xl p-4 text-center transition-colors"
+          >
+            <div className="text-2xl mb-1">🔓</div>
+            <div className="font-semibold">Reveal</div>
+          </Link>
+
+          <Link
+            href="/settlement"
+            className="bg-blue-600 hover:bg-blue-700 text-white rounded-xl p-4 text-center transition-colors"
+          >
+            <div className="text-2xl mb-1">📊</div>
+            <div className="font-semibold">Settlement</div>
+          </Link>
+
+          <Link
+            href="/claim"
+            className="bg-purple-600 hover:bg-purple-700 text-white rounded-xl p-4 text-center transition-colors"
+          >
+            <div className="text-2xl mb-1">💰</div>
+            <div className="font-semibold">Claim</div>
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <Link
+            href="/dispute"
+            className="bg-red-900/40 hover:bg-red-900/60 rounded-xl p-4 text-center transition-colors border border-red-500/30"
+          >
+            <div className="text-2xl mb-1">⚠️</div>
+            <div className="font-semibold">Dispute</div>
+            <div className="text-sm text-base-content/60">Challenge settlements</div>
+          </Link>
+
+          <Link
+            href="/governance"
+            className="bg-base-300 hover:bg-base-200 rounded-xl p-4 text-center transition-colors border border-base-content/10"
+          >
+            <div className="text-2xl mb-1">🏛️</div>
+            <div className="font-semibold">Governance</div>
+            <div className="text-sm text-base-content/60">Build calldata for multisig</div>
+          </Link>
+
+          <Link
+            href="/debug"
+            className="bg-base-300 hover:bg-base-200 rounded-xl p-4 text-center transition-colors border border-base-content/10"
+          >
+            <div className="text-2xl mb-1">🔧</div>
+            <div className="font-semibold">Debug</div>
+            <div className="text-sm text-base-content/60">Interact with all contracts</div>
+          </Link>
         </div>
       </div>
-    </>
+    </div>
   );
 };
 

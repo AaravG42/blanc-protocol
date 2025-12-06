@@ -1,0 +1,56 @@
+{
+  "epochId": 1,
+  "clearingPrice": "1000000",
+  "merkleRoot": "0x54fccd94ef882ef48b54d3f6b241737c09da4cb7469825b31ef3efe215528cca",
+  "entropyBlock": "75",
+  "allocations": [
+    {
+      "maker": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+      "isBuy": false,
+      "tokenIn": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
+      "tokenOut": "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
+      "filledAmount": "500000000",
+      "clearingPrice": "1000000",
+      "leaf": "0x9c2a1a8b60468267c54451271f764b76dc9c19a778f5f5651f825007df9d7d73",
+      "proof": [
+        "0xb74e894ff0a7fccd8a1db564617685756c3a7ce384b9dc6fa9e5444c9f7168df"
+      ]
+    },
+    {
+      "maker": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+      "isBuy": false,
+      "tokenIn": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
+      "tokenOut": "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
+      "filledAmount": "500000000",
+      "clearingPrice": "1000000",
+      "leaf": "0xb74e894ff0a7fccd8a1db564617685756c3a7ce384b9dc6fa9e5444c9f7168df",
+      "proof": [
+        "0x9c2a1a8b60468267c54451271f764b76dc9c19a778f5f5651f825007df9d7d73"
+      ]
+    },
+    {
+      "maker": "0x90F79bf6EB2c4f870365E785982E1f101E93b906",
+      "isBuy": true,
+      "tokenIn": "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
+      "tokenOut": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
+      "filledAmount": "600000000000000000000",
+      "clearingPrice": "1000000",
+      "leaf": "0xd45b5d3f6ea4fe2c8876d9113e08f8401973ebbbe28c4808469cc97185de7cdc",
+      "proof": [
+        "0x6de5bd2b9c9f990e232ff1f8006fc559ab5487b6998c4be1bf1e6f19d6d3c823"
+      ]
+    },
+    {
+      "maker": "0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65",
+      "isBuy": true,
+      "tokenIn": "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
+      "tokenOut": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
+      "filledAmount": "400000000000000000000",
+      "clearingPrice": "1000000",
+      "leaf": "0x6de5bd2b9c9f990e232ff1f8006fc559ab5487b6998c4be1bf1e6f19d6d3c823",
+      "proof": [
+        "0xd45b5d3f6ea4fe2c8876d9113e08f8401973ebbbe28c4808469cc97185de7cdc"
+      ]
+    }
+  ]
+}

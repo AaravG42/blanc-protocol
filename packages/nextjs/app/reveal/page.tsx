@@ -1,0 +1,195 @@
+"use client";
+
+import { useState } from "react";
+import type { NextPage } from "next";
+import { useAccount } from "wagmi";
+import { useScaffoldReadContract, useScaffoldWriteContract } from "~~/hooks/scaffold-eth";
+import { useNetworkAwareStorage } from "~~/hooks/useNetworkAwareStorage";
+
+interface StoredOrder {
+  order: {
+    maker: string;
+    isBuy: boolean;
+    tokenIn: string;
+    tokenOut: string;
+    amount: string;
+    priceLimit: string;
+    nonce: string;
+    epoch: string;
+  };
+  salt: string;
+  commitHash: string;
+  revealed: boolean;
+  timestamp: number;
+}
+
+const RevealPage: NextPage = () => {
+  const { address } = useAccount();
+  const [storedOrders, setStoredOrders] = useNetworkAwareStorage<StoredOrder[]>("blancOrders", []);
+  const [revealing, setRevealing] = useState<number | null>(null);
+
+  const { data: currentEpoch } = useScaffoldReadContract({
+    contractName: "BLANCCore",
+    functionName: "currentEpoch",
+  });
+
+  const { data: currentPhase } = useScaffoldReadContract({
+    contractName: "BLANCCore",
+    functionName: "currentPhase",
+    args: [currentEpoch ?? 1],
+  });
+
+  const { writeContractAsync } = useScaffoldWriteContract({ contractName: "BLANCCore" });
+
+  const handleReveal = async (index: number) => {
+    const order = storedOrders[index];
+    if (!order || order.revealed) return;
+
+    setRevealing(index);
+
+    try {
+      const orderTuple = {
+        maker: order.order.maker as `0x${string}`,
+        isBuy: order.order.isBuy,
+        tokenIn: order.order.tokenIn as `0x${string}`,
+        tokenOut: order.order.tokenOut as `0x${string}`,
+        amount: BigInt(order.order.amount),
+        priceLimit: BigInt(order.order.priceLimit),
+        nonce: BigInt(order.order.nonce),
+        epoch: BigInt(order.order.epoch),
+      };
+
+      await writeContractAsync({
+        functionName: "revealOrder",
+        args: [Number(order.order.epoch), orderTuple, order.salt as `0x${string}`],
+      });
+
+      const updatedOrders = [...storedOrders];
+      updatedOrders[index].revealed = true;
+      setStoredOrders(updatedOrders);
+    } catch (error) {
+      console.error("Reveal failed:", error);
+    } finally {
+      setRevealing(null);
+    }
+  };
+
+  const isRevealPhase = currentPhase === 1;
+  const unrevealed = storedOrders.filter(
+    (o) => !o.revealed && o.order.maker.toLowerCase() === address?.toLowerCase()
+  );
+  const revealed = storedOrders.filter(
+    (o) => o.revealed && o.order.maker.toLowerCase() === address?.toLowerCase()
+  );
+
+  return (
+    <div className="flex flex-col items-center pt-10 px-4">
+      <div className="max-w-2xl w-full">
+        <h1 className="text-4xl font-bold text-center mb-2">Reveal Orders</h1>
+        <p className="text-center text-base-content/60 mb-8">
+          Reveal your committed orders for epoch {currentEpoch?.toString() ?? "..."}
+        </p>
+
+        {!isRevealPhase && (
+          <div className="alert alert-warning mb-6">
+            <span>Not in reveal phase. Current phase: {currentPhase}</span>
+          </div>
+        )}
+
+        <div className="bg-base-200 rounded-2xl p-6 mb-8">
+          <h3 className="text-lg font-semibold mb-4">Pending Reveals ({unrevealed.length})</h3>
+
+          {unrevealed.length === 0 ? (
+            <p className="text-base-content/60 text-center py-8">No orders pending reveal</p>
+          ) : (
+            <div className="space-y-4">
+              {unrevealed.map((order, i) => {
+                const globalIndex = storedOrders.findIndex(
+                  (o) => o.commitHash === order.commitHash && !o.revealed
+                );
+                return (
+                  <div key={i} className="bg-base-300 rounded-xl p-4">
+                    <div className="flex justify-between items-start mb-3">
+                      <div>
+                        <span
+                          className={`text-lg font-semibold ${
+                            order.order.isBuy ? "text-green-500" : "text-red-500"
+                          }`}
+                        >
+                          {order.order.isBuy ? "BUY" : "SELL"}
+                        </span>
+                        <span className="ml-2 text-base-content/60">Epoch {order.order.epoch}</span>
+                      </div>
+                      <button
+                        className={`btn btn-sm ${revealing === globalIndex ? "loading" : "btn-primary"}`}
+                        onClick={() => handleReveal(globalIndex)}
+                        disabled={!isRevealPhase || revealing !== null}
+                      >
+                        {revealing === globalIndex ? "Revealing..." : "Reveal"}
+                      </button>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-4 text-sm">
+                      <div>
+                        <div className="text-base-content/60">Amount</div>
+                        <div className="font-mono">
+                          {order.order.isBuy
+                            ? (Number(order.order.amount) / 1e6).toFixed(2) + " USDC"
+                            : (Number(order.order.amount) / 1e18).toFixed(4) + " DAO"}
+                        </div>
+                      </div>
+                      <div>
+                        <div className="text-base-content/60">Price Limit</div>
+                        <div className="font-mono">
+                          {(Number(order.order.priceLimit) / 1e6).toFixed(6)} USDC/DAO
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="mt-3 pt-3 border-t border-base-content/10">
+                      <div className="text-xs text-base-content/40 font-mono break-all">
+                        Commit: {order.commitHash}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        {revealed.length > 0 && (
+          <div className="bg-base-200 rounded-2xl p-6">
+            <h3 className="text-lg font-semibold mb-4">Revealed Orders ({revealed.length})</h3>
+            <div className="space-y-3">
+              {revealed.map((order, i) => (
+                <div key={i} className="bg-base-300/50 rounded-xl p-4 opacity-75">
+                  <div className="flex justify-between items-center">
+                    <div>
+                      <span
+                        className={`font-semibold ${order.order.isBuy ? "text-green-500" : "text-red-500"}`}
+                      >
+                        {order.order.isBuy ? "BUY" : "SELL"}
+                      </span>
+                      <span className="ml-2 text-base-content/60">Epoch {order.order.epoch}</span>
+                      <span className="ml-2 text-green-500">✓ Revealed</span>
+                    </div>
+                    <div className="text-right font-mono">
+                      {order.order.isBuy
+                        ? (Number(order.order.amount) / 1e6).toFixed(2) + " USDC"
+                        : (Number(order.order.amount) / 1e18).toFixed(4) + " DAO"}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default RevealPage;
+
+

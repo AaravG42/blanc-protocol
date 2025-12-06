@@ -1,80 +1,151 @@
-# 🏗 Scaffold-ETH 2
+# BLANC Settlement Engine
 
-<h4 align="center">
-  <a href="https://docs.scaffoldeth.io">Documentation</a> |
-  <a href="https://scaffoldeth.io">Website</a>
-</h4>
+**Blockchain-Linked Adversarial-Neutral Commitments** - A Fair-Order, MEV-Resistant, Oracle-Validated Settlement Protocol for DAO Treasury Swaps.
 
-🧪 An open-source, up-to-date toolkit for building decentralized applications (dapps) on the Ethereum blockchain. It's designed to make it easier for developers to create and deploy smart contracts and build user interfaces that interact with those contracts.
+Built on Scaffold-ETH 2.
 
-⚙️ Built using NextJS, RainbowKit, Hardhat, Wagmi, Viem, and Typescript.
+## Overview
 
-- ✅ **Contract Hot Reload**: Your frontend auto-adapts to your smart contract as you edit it.
-- 🪝 **[Custom hooks](https://docs.scaffoldeth.io/hooks/)**: Collection of React hooks wrapper around [wagmi](https://wagmi.sh/) to simplify interactions with smart contracts with typescript autocompletion.
-- 🧱 [**Components**](https://docs.scaffoldeth.io/components/): Collection of common web3 components to quickly build your frontend.
-- 🔥 **Burner Wallet & Local Faucet**: Quickly test your application with a burner wallet and local faucet.
-- 🔐 **Integration with Wallet Providers**: Connect to different wallet providers and interact with the Ethereum network.
+BLANC enables DAOs to execute large token swaps safely through:
 
-![Debug Contracts tab](https://github.com/scaffold-eth/scaffold-eth-2/assets/55535804/b237af0c-5027-4849-a5c1-2e31495cccb1)
+- **Commit-Reveal Batch Auctions**: Orders are hidden during commit phase, preventing MEV extraction
+- **Deterministic Fair Ordering**: SortKeys computed from entropy ensure validator-independent ordering
+- **Oracle-Validated Pricing**: Clearing prices bounded by oracle median TWAP
+- **Merkle Settlement Proofs**: Efficient on-chain verification with minimal storage
+- **Dispute Mechanism**: Challenge window with slashing for incorrect settlements
 
-## Requirements
+## Quick Start
 
-Before you begin, you need to install the following tools:
+### Prerequisites
 
-- [Node (>= v20.18.3)](https://nodejs.org/en/download/)
-- Yarn ([v1](https://classic.yarnpkg.com/en/docs/install/) or [v2+](https://yarnpkg.com/getting-started/install))
-- [Git](https://git-scm.com/downloads)
+- Node.js >= v20
+- Yarn
 
-## Quickstart
+### Installation
 
-To get started with Scaffold-ETH 2, follow the steps below:
-
-1. Install dependencies if it was skipped in CLI:
-
-```
-cd my-dapp-example
+```bash
 yarn install
 ```
 
-2. Run a local network in the first terminal:
+### Run Locally
 
-```
+1. **Start local blockchain** (Terminal 1):
+```bash
 yarn chain
 ```
 
-This command starts a local Ethereum network using Hardhat. The network runs on your local machine and can be used for testing and development. You can customize the network configuration in `packages/hardhat/hardhat.config.ts`.
-
-3. On a second terminal, deploy the test contract:
-
-```
+2. **Deploy contracts** (Terminal 2):
+```bash
 yarn deploy
 ```
 
-This command deploys a test smart contract to the local network. The contract is located in `packages/hardhat/contracts` and can be modified to suit your needs. The `yarn deploy` command uses the deploy script located in `packages/hardhat/deploy` to deploy the contract to the network. You can also customize the deploy script.
-
-4. On a third terminal, start your NextJS app:
-
-```
+3. **Start frontend** (Terminal 3):
+```bash
 yarn start
 ```
 
-Visit your app on: `http://localhost:3000`. You can interact with your smart contract using the `Debug Contracts` page. You can tweak the app config in `packages/nextjs/scaffold.config.ts`.
+4. Open http://localhost:3000
 
-Run smart contract test with `yarn hardhat:test`
+## Demo Flow
 
-- Edit your smart contracts in `packages/hardhat/contracts`
-- Edit your frontend homepage at `packages/nextjs/app/page.tsx`. For guidance on [routing](https://nextjs.org/docs/app/building-your-application/routing/defining-routes) and configuring [pages/layouts](https://nextjs.org/docs/app/building-your-application/routing/pages-and-layouts) checkout the Next.js documentation.
-- Edit your deployment scripts in `packages/hardhat/deploy`
+### Using the UI
 
+1. **Dashboard**: View current epoch, phase, and settlement status
+2. **Commit**: Submit hidden order commitments (saved to localStorage)
+3. **Reveal**: Reveal your committed orders during reveal phase
+4. **Settlement**: View settlement data and download Merkle proofs
+5. **Claim**: Claim tokens after epoch finalization
+
+### Using Scripts
+
+```bash
+cd packages/nextjs/scripts
+
+npx ts-node oracle_sim.ts --epoch 1 --price 1000000
+
+npx ts-node orderbook_sim.ts --action commit --epoch 1 --maker 1 --side SELL --amount 1000000000000000000000 --price 950000
+
+cd ../hardhat
+npx hardhat run scripts/advanceBlocks.ts --network localhost -- 21
+
+cd ../nextjs
+npx ts-node orderbook_sim.ts --action reveal --epoch 1 --maker 1
+
+cd ../hardhat
+npx hardhat run scripts/advanceBlocks.ts --network localhost -- 10
+
+cd ../nextjs
+npx ts-node batcher.ts --epoch 1
+```
+
+### Run Tests
+
+```bash
+yarn hardhat:test
+```
+
+## Architecture
+
+### Smart Contracts
+
+| Contract | Description |
+|----------|-------------|
+| `BLANCCore` | Main coordinator: commit/reveal/publish/finalize/claim |
+| `EscrowManager` | Token deposits and releases |
+| `OracleManager` | Price feed aggregation with median TWAP |
+| `DisputeManager` | Dispute submission and resolution |
+| `BondVault` | Bond management for oracles/batchers/disputers |
+
+### Off-chain Components
+
+| Script | Description |
+|--------|-------------|
+| `batcher.ts` | Computes clearing price, allocations, and Merkle tree |
+| `oracle_sim.ts` | Submits oracle price reports |
+| `orderbook_sim.ts` | Simulates market makers committing/revealing orders |
+
+### Frontend Pages
+
+| Page | Description |
+|------|-------------|
+| `/` | Dashboard with epoch status |
+| `/commit` | Order commitment form |
+| `/reveal` | Reveal pending orders |
+| `/settlement` | View settlement data and proofs |
+| `/claim` | Claim filled tokens |
+| `/governance` | Build calldata for multisig |
+| `/debug` | Direct contract interaction |
+
+## Protocol Flow
+
+```
+Epoch N:
+┌─────────────┐    ┌─────────────┐    ┌─────────────┐    ┌─────────────┐    ┌─────────────┐
+│   COMMIT    │───▶│   REVEAL    │───▶│  PUBLISHED  │───▶│  CHALLENGE  │───▶│  FINALIZED  │
+│  (20 blocks)│    │  (8 blocks) │    │   Batcher   │    │ (24 blocks) │    │   Claims    │
+└─────────────┘    └─────────────┘    └─────────────┘    └─────────────┘    └─────────────┘
+```
+
+## Key Parameters
+
+| Parameter | Value | Description |
+|-----------|-------|-------------|
+| `EPOCH_LENGTH_BLOCKS` | 20 | Commit phase duration |
+| `REVEAL_LENGTH_BLOCKS` | 8 | Reveal phase duration |
+| `CHALLENGE_WINDOW_BLOCKS` | 24 | Dispute window |
+| `REORG_BUFFER` | 2 | Blocks before entropy snapshot |
+| `PRICE_DECIMALS` | 1e6 | Price scaling factor |
+| `DISPUTE_BOND` | 0.1 ETH | Required bond for disputes |
+| `ORACLE_BOND` | 1 ETH | Required bond for oracles |
 
 ## Documentation
 
-Visit our [docs](https://docs.scaffoldeth.io) to learn how to start building with Scaffold-ETH 2.
+- [Whitepaper](./whitepaper.md) - Full protocol specification
+- [Implementation Guide](./instructions.md) - Detailed implementation notes
 
-To know more about its features, check out our [website](https://scaffoldeth.io).
+## Tech Stack
 
-## Contributing to Scaffold-ETH 2
-
-We welcome contributions to Scaffold-ETH 2!
-
-Please see [CONTRIBUTING.MD](https://github.com/scaffold-eth/scaffold-eth-2/blob/main/CONTRIBUTING.md) for more information and guidelines for contributing to Scaffold-ETH 2.
+- **Blockchain**: Hardhat (Solidity ^0.8.18)
+- **Frontend**: Next.js 14 (App Router)
+- **Web3**: wagmi, viem, RainbowKit
+- **Styling**: Tailwind CSS, DaisyUI
