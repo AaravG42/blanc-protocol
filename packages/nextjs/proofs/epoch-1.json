@@ -1,8 +1,8 @@
 {
   "epochId": 1,
   "clearingPrice": "1000000",
-  "merkleRoot": "0x7fdd7c30f1ec8736f11f03fa6f2511d72b8ad3c031e0ab8033a31b74b8a28fc4",
-  "entropyBlock": "9779970",
+  "merkleRoot": "0x6123c4f22f11bb16db4903eb6e34b5ac0fd9e0b87d5dd668488d01a84cceff35",
+  "entropyBlock": "9780425",
   "allocations": [
     {
       "maker": "0x0203A75243dfB871c562D69333EF848615A9eEA7",
@@ -29,27 +29,27 @@
       ]
     },
     {
-      "maker": "0xfD0DE5D2b384Ee20C8a0BB7925aE9A7797e2907E",
-      "isBuy": true,
-      "tokenIn": "0x57f50bbc69E4680D080BC12F4614670d45509203",
-      "tokenOut": "0x086588755882b2bc7B3635b7cEc3fde56AF5BAcB",
-      "filledAmount": "1400000000000000000000",
-      "clearingPrice": "1000000",
-      "leaf": "0xb27b7157ed0202d4824daacd2e638fbb2da7ed2a7b2af6f80da99c28452b6a14",
-      "proof": [
-        "0xd2ea7aa8792528e4d343acefd3a788705050e8ff256d182e22b88fe79bfbc507"
-      ]
-    },
-    {
       "maker": "0x1F7e49885121bda45678A74c963ee624d29d9bb1",
       "isBuy": true,
       "tokenIn": "0x57f50bbc69E4680D080BC12F4614670d45509203",
       "tokenOut": "0x086588755882b2bc7B3635b7cEc3fde56AF5BAcB",
-      "filledAmount": "100000000000000000000",
+      "filledAmount": "600000000000000000000",
       "clearingPrice": "1000000",
-      "leaf": "0xd2ea7aa8792528e4d343acefd3a788705050e8ff256d182e22b88fe79bfbc507",
+      "leaf": "0x9e6e5813a503012d88c42b9c13dd406ece57dac30145645df402aaa5296b45c2",
       "proof": [
-        "0xb27b7157ed0202d4824daacd2e638fbb2da7ed2a7b2af6f80da99c28452b6a14"
+        "0x33610ac734dcdeb1512e69dd7eb4964998caf290db363b1099e81b88c28f39e6"
+      ]
+    },
+    {
+      "maker": "0xfD0DE5D2b384Ee20C8a0BB7925aE9A7797e2907E",
+      "isBuy": true,
+      "tokenIn": "0x57f50bbc69E4680D080BC12F4614670d45509203",
+      "tokenOut": "0x086588755882b2bc7B3635b7cEc3fde56AF5BAcB",
+      "filledAmount": "900000000000000000000",
+      "clearingPrice": "1000000",
+      "leaf": "0x33610ac734dcdeb1512e69dd7eb4964998caf290db363b1099e81b88c28f39e6",
+      "proof": [
+        "0x9e6e5813a503012d88c42b9c13dd406ece57dac30145645df402aaa5296b45c2"
       ]
     }
   ]

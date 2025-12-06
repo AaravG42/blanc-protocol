@@ -7,7 +7,7 @@ import { GenericContractsDeclaration } from "~~/utils/scaffold-eth/contract";
 const deployedContracts = {
   31337: {
     BLANCCore: {
-      address: "0x70e0bA845a1A0F2DA3359C97E0285013525FFC49",
+      address: "0x4EE6eCAD1c2Dae9f525404De8555724e3c35d07B",
       abi: [
         {
           inputs: [],
@@ -351,6 +351,11 @@ const deployedContracts = {
               name: "proof",
               type: "bytes32[]",
             },
+            {
+              internalType: "uint256",
+              name: "orderIndex",
+              type: "uint256",
+            },
           ],
           name: "claim",
           outputs: [],
@@ -368,6 +373,11 @@ const deployedContracts = {
               internalType: "address",
               name: "",
               type: "address",
+            },
+            {
+              internalType: "uint256",
+              name: "",
+              type: "uint256",
             },
           ],
           name: "claimed",
@@ -410,6 +420,11 @@ const deployedContracts = {
               internalType: "address",
               name: "",
               type: "address",
+            },
+            {
+              internalType: "uint256",
+              name: "",
+              type: "uint256",
             },
           ],
           name: "commits",
@@ -581,6 +596,30 @@ const deployedContracts = {
           type: "function",
         },
         {
+          inputs: [
+            {
+              internalType: "uint32",
+              name: "epochId",
+              type: "uint32",
+            },
+            {
+              internalType: "address",
+              name: "maker",
+              type: "address",
+            },
+          ],
+          name: "getCommitCount",
+          outputs: [
+            {
+              internalType: "uint256",
+              name: "",
+              type: "uint256",
+            },
+          ],
+          stateMutability: "view",
+          type: "function",
+        },
+        {
           inputs: [],
           name: "getCommitEndBlock",
           outputs: [
@@ -686,6 +725,11 @@ const deployedContracts = {
               name: "maker",
               type: "address",
             },
+            {
+              internalType: "uint256",
+              name: "index",
+              type: "uint256",
+            },
           ],
           name: "getRevealedOrder",
           outputs: [
@@ -735,6 +779,72 @@ const deployedContracts = {
               internalType: "struct Order",
               name: "",
               type: "tuple",
+            },
+          ],
+          stateMutability: "view",
+          type: "function",
+        },
+        {
+          inputs: [
+            {
+              internalType: "uint32",
+              name: "epochId",
+              type: "uint32",
+            },
+            {
+              internalType: "address",
+              name: "maker",
+              type: "address",
+            },
+          ],
+          name: "getRevealedOrders",
+          outputs: [
+            {
+              components: [
+                {
+                  internalType: "address",
+                  name: "maker",
+                  type: "address",
+                },
+                {
+                  internalType: "bool",
+                  name: "isBuy",
+                  type: "bool",
+                },
+                {
+                  internalType: "address",
+                  name: "tokenIn",
+                  type: "address",
+                },
+                {
+                  internalType: "address",
+                  name: "tokenOut",
+                  type: "address",
+                },
+                {
+                  internalType: "uint256",
+                  name: "amount",
+                  type: "uint256",
+                },
+                {
+                  internalType: "uint256",
+                  name: "priceLimit",
+                  type: "uint256",
+                },
+                {
+                  internalType: "uint256",
+                  name: "nonce",
+                  type: "uint256",
+                },
+                {
+                  internalType: "uint256",
+                  name: "epoch",
+                  type: "uint256",
+                },
+              ],
+              internalType: "struct Order[]",
+              name: "",
+              type: "tuple[]",
             },
           ],
           stateMutability: "view",
@@ -878,6 +988,11 @@ const deployedContracts = {
               name: "salt",
               type: "bytes32",
             },
+            {
+              internalType: "uint256",
+              name: "commitIndex",
+              type: "uint256",
+            },
           ],
           name: "revealOrder",
           outputs: [],
@@ -895,6 +1010,11 @@ const deployedContracts = {
               internalType: "address",
               name: "",
               type: "address",
+            },
+            {
+              internalType: "uint256",
+              name: "",
+              type: "uint256",
             },
           ],
           name: "revealed",
@@ -919,6 +1039,11 @@ const deployedContracts = {
               internalType: "address",
               name: "",
               type: "address",
+            },
+            {
+              internalType: "uint256",
+              name: "",
+              type: "uint256",
             },
           ],
           name: "revealedOrders",
@@ -1008,7 +1133,7 @@ const deployedContracts = {
         },
       ],
       inheritedFunctions: {},
-      deployedOnBlock: 9777901,
+      deployedOnBlock: 9777952,
     },
     BondVault: {
       address: "0x5FC8d32690cc91D4c39d9d3abcBD16989F875707",
@@ -3832,7 +3957,7 @@ const deployedContracts = {
   },
   11155111: {
     BLANCCore: {
-      address: "0xB17dfEDD154DaDcC4BEa5a0C3Cb7C306Bc9BEdF7",
+      address: "0x3E2e2769DDAd1f1dB89E3E4ECE413D852716B9D6",
       abi: [
         {
           inputs: [],
@@ -4176,6 +4301,11 @@ const deployedContracts = {
               name: "proof",
               type: "bytes32[]",
             },
+            {
+              internalType: "uint256",
+              name: "orderIndex",
+              type: "uint256",
+            },
           ],
           name: "claim",
           outputs: [],
@@ -4193,6 +4323,11 @@ const deployedContracts = {
               internalType: "address",
               name: "",
               type: "address",
+            },
+            {
+              internalType: "uint256",
+              name: "",
+              type: "uint256",
             },
           ],
           name: "claimed",
@@ -4235,6 +4370,11 @@ const deployedContracts = {
               internalType: "address",
               name: "",
               type: "address",
+            },
+            {
+              internalType: "uint256",
+              name: "",
+              type: "uint256",
             },
           ],
           name: "commits",
@@ -4406,6 +4546,30 @@ const deployedContracts = {
           type: "function",
         },
         {
+          inputs: [
+            {
+              internalType: "uint32",
+              name: "epochId",
+              type: "uint32",
+            },
+            {
+              internalType: "address",
+              name: "maker",
+              type: "address",
+            },
+          ],
+          name: "getCommitCount",
+          outputs: [
+            {
+              internalType: "uint256",
+              name: "",
+              type: "uint256",
+            },
+          ],
+          stateMutability: "view",
+          type: "function",
+        },
+        {
           inputs: [],
           name: "getCommitEndBlock",
           outputs: [
@@ -4511,6 +4675,11 @@ const deployedContracts = {
               name: "maker",
               type: "address",
             },
+            {
+              internalType: "uint256",
+              name: "index",
+              type: "uint256",
+            },
           ],
           name: "getRevealedOrder",
           outputs: [
@@ -4560,6 +4729,72 @@ const deployedContracts = {
               internalType: "struct Order",
               name: "",
               type: "tuple",
+            },
+          ],
+          stateMutability: "view",
+          type: "function",
+        },
+        {
+          inputs: [
+            {
+              internalType: "uint32",
+              name: "epochId",
+              type: "uint32",
+            },
+            {
+              internalType: "address",
+              name: "maker",
+              type: "address",
+            },
+          ],
+          name: "getRevealedOrders",
+          outputs: [
+            {
+              components: [
+                {
+                  internalType: "address",
+                  name: "maker",
+                  type: "address",
+                },
+                {
+                  internalType: "bool",
+                  name: "isBuy",
+                  type: "bool",
+                },
+                {
+                  internalType: "address",
+                  name: "tokenIn",
+                  type: "address",
+                },
+                {
+                  internalType: "address",
+                  name: "tokenOut",
+                  type: "address",
+                },
+                {
+                  internalType: "uint256",
+                  name: "amount",
+                  type: "uint256",
+                },
+                {
+                  internalType: "uint256",
+                  name: "priceLimit",
+                  type: "uint256",
+                },
+                {
+                  internalType: "uint256",
+                  name: "nonce",
+                  type: "uint256",
+                },
+                {
+                  internalType: "uint256",
+                  name: "epoch",
+                  type: "uint256",
+                },
+              ],
+              internalType: "struct Order[]",
+              name: "",
+              type: "tuple[]",
             },
           ],
           stateMutability: "view",
@@ -4703,6 +4938,11 @@ const deployedContracts = {
               name: "salt",
               type: "bytes32",
             },
+            {
+              internalType: "uint256",
+              name: "commitIndex",
+              type: "uint256",
+            },
           ],
           name: "revealOrder",
           outputs: [],
@@ -4720,6 +4960,11 @@ const deployedContracts = {
               internalType: "address",
               name: "",
               type: "address",
+            },
+            {
+              internalType: "uint256",
+              name: "",
+              type: "uint256",
             },
           ],
           name: "revealed",
@@ -4744,6 +4989,11 @@ const deployedContracts = {
               internalType: "address",
               name: "",
               type: "address",
+            },
+            {
+              internalType: "uint256",
+              name: "",
+              type: "uint256",
             },
           ],
           name: "revealedOrders",
@@ -4833,7 +5083,7 @@ const deployedContracts = {
         },
       ],
       inheritedFunctions: {},
-      deployedOnBlock: 9779954,
+      deployedOnBlock: 9780390,
     },
     BondVault: {
       address: "0xf6FaeC97FbFe37a2A4A063bC811c0C00D5993067",

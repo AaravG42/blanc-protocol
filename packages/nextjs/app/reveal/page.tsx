@@ -1,10 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import type { NextPage } from "next";
 import { useAccount } from "wagmi";
 import { useScaffoldReadContract, useScaffoldWriteContract } from "~~/hooks/scaffold-eth";
 import { useBlancOrders } from "~~/hooks/useBlancOrders";
+import { usePublicClient } from "wagmi";
+import deployedContracts from "~~/contracts/deployedContracts";
+import { useTargetNetwork } from "~~/hooks/scaffold-eth/useTargetNetwork";
 
 interface StoredOrder {
   order: {
@@ -27,6 +30,7 @@ const RevealPage: NextPage = () => {
   const { address } = useAccount();
   const { orders, setStoredOrders } = useBlancOrders();
   const [revealing, setRevealing] = useState<number | null>(null);
+  const [commitIndices, setCommitIndices] = useState<Map<string, number>>(new Map());
 
   const { data: currentEpoch } = useScaffoldReadContract({
     contractName: "BLANCCore",
@@ -39,9 +43,50 @@ const RevealPage: NextPage = () => {
     args: [currentEpoch ?? 1],
   });
 
-  const { writeContractAsync } = useScaffoldWriteContract({ contractName: "BLANCCore" });
+  const { data: commitCount } = useScaffoldReadContract({
+    contractName: "BLANCCore",
+    functionName: "getCommitCount",
+    args: [currentEpoch ?? 1, address ?? "0x"],
+  });
 
-  const handleReveal = async (index: number) => {
+  const { writeContractAsync } = useScaffoldWriteContract({ contractName: "BLANCCore" });
+  const publicClient = usePublicClient();
+  const { targetNetwork } = useTargetNetwork();
+
+  useEffect(() => {
+    const fetchCommitIndices = async () => {
+      if (!address || !currentEpoch || !commitCount || !publicClient || !targetNetwork?.id) return;
+      
+      const blancAddress = deployedContracts[targetNetwork.id]?.BLANCCore?.address;
+      if (!blancAddress) return;
+
+      const blancAbi = deployedContracts[targetNetwork.id]?.BLANCCore?.abi;
+      if (!blancAbi) return;
+
+      const indices = new Map<string, number>();
+      
+      for (let i = 0; i < Number(commitCount); i++) {
+        try {
+          const commitHash = await publicClient.readContract({
+            address: blancAddress,
+            abi: blancAbi,
+            functionName: "commits",
+            args: [currentEpoch, address, BigInt(i)],
+          }) as string;
+          
+          indices.set(commitHash, i);
+        } catch (error) {
+          console.error(`Error fetching commit at index ${i}:`, error);
+        }
+      }
+      
+      setCommitIndices(indices);
+    };
+
+    fetchCommitIndices();
+  }, [address, currentEpoch, commitCount, publicClient, targetNetwork]);
+
+  const handleReveal = async (index: number, commitIndex: number) => {
     const unrevealedOrders = orders.filter(
       (o) => !o.revealed && o.order.maker.toLowerCase() === address?.toLowerCase()
     );
@@ -64,7 +109,7 @@ const RevealPage: NextPage = () => {
 
       await writeContractAsync({
         functionName: "revealOrder",
-        args: [Number(order.order.epoch), orderTuple, order.salt as `0x${string}`],
+        args: [Number(order.order.epoch), orderTuple, order.salt as `0x${string}`, commitIndex],
       });
 
       const globalIndex = orders.findIndex(
@@ -127,8 +172,13 @@ const RevealPage: NextPage = () => {
                       </div>
                       <button
                         className={`btn btn-sm ${revealing === i ? "loading" : "btn-primary"}`}
-                        onClick={() => handleReveal(i)}
-                        disabled={!isRevealPhase || revealing !== null || !order.salt}
+                        onClick={() => {
+                          const commitIdx = commitIndices.get(order.commitHash);
+                          if (commitIdx !== undefined) {
+                            handleReveal(i, commitIdx);
+                          }
+                        }}
+                        disabled={!isRevealPhase || revealing !== null || !order.salt || commitIndices.get(order.commitHash) === undefined}
                       >
                         {revealing === i ? "Revealing..." : "Reveal"}
                       </button>

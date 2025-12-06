@@ -91,7 +91,7 @@ echo ""
 echo "Submitting a price of 1.0 USDC/DAO from oracle account 0..."
 echo "⚠️  Make sure ORACLE_0_PRIVATE_KEY is set in your environment"
 
-CURRENT_EPOCH=$(cd ../hardhat && npx hardhat run --network sepolia scripts/getCurrentEpoch.ts 2>/dev/null || echo "1")
+CURRENT_EPOCH=$(cd /home/ag42/blanc-settlement-engine/packages/hardhat && npx hardhat run --network sepolia scripts/getCurrentEpoch.ts 2>/dev/null || echo "1")
 echo "Current epoch: $CURRENT_EPOCH"
 
 cd packages/nextjs
@@ -120,7 +120,7 @@ SKIP_MAKER_1=false
 SKIP_MAKER_2=false
 SKIP_MAKER_3=false
 
-CURRENT_EPOCH=$(cd ../hardhat && npx hardhat run --network sepolia scripts/getCurrentEpoch.ts 2>/dev/null || echo "1")
+CURRENT_EPOCH=$(cd /home/ag42/blanc-settlement-engine/packages/hardhat && npx hardhat run --network sepolia scripts/getCurrentEpoch.ts 2>/dev/null || echo "1")
 echo "Committing to epoch: $CURRENT_EPOCH"
 
 check_result=$(yarn exec tsx scripts/orderbook_sim.ts --action check-commit --epoch $CURRENT_EPOCH --maker 0 2>&1)
@@ -224,7 +224,7 @@ echo "=== Step 5: Reveal Orders (Phase: REVEAL) ==="
 echo ""
 echo "Revealing all 4 committed orders..."
 
-CURRENT_EPOCH=$(cd ../hardhat && npx hardhat run --network sepolia scripts/getCurrentEpoch.ts 2>/dev/null || echo "1")
+CURRENT_EPOCH=$(cd /home/ag42/blanc-settlement-engine/packages/hardhat && npx hardhat run --network sepolia scripts/getCurrentEpoch.ts 2>/dev/null || echo "1")
 echo "Revealing for epoch: $CURRENT_EPOCH"
 
 cd packages/nextjs
@@ -252,7 +252,7 @@ echo ""
 echo "Computing clearing price and publishing provisional settlement..."
 echo "⚠️  Make sure DEPLOYER_PRIVATE_KEY or BATCHER_PRIVATE_KEY is set"
 
-CURRENT_EPOCH=$(cd ../hardhat && npx hardhat run --network sepolia scripts/getCurrentEpoch.ts 2>/dev/null || echo "1")
+CURRENT_EPOCH=$(cd /home/ag42/blanc-settlement-engine/packages/hardhat && npx hardhat run --network sepolia scripts/getCurrentEpoch.ts 2>/dev/null || echo "1")
 echo "Running batcher for epoch: $CURRENT_EPOCH"
 
 cd packages/nextjs

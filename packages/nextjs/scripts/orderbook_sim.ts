@@ -295,7 +295,11 @@ async function commitOrder(
   const localOrders = loadLocalOrders();
   const key = `${epochId}-${account.address}`;
 
-  localOrders[key] = [{
+  if (!localOrders[key]) {
+    localOrders[key] = [];
+  }
+
+  localOrders[key].push({
     order: {
       maker: order.maker,
       isBuy: order.isBuy,
@@ -309,7 +313,7 @@ async function commitOrder(
     salt,
     commitHash,
     revealed: false,
-  }];
+  });
 
   saveLocalOrders(localOrders);
   console.log(`Order saved to ${LOCAL_ORDERS_FILE}`);
@@ -353,56 +357,78 @@ async function revealOrder(epochId: number, makerIndex: number) {
     return;
   }
 
-  const onChainCommitHash = await publicClient.readContract({
+  const commitCount = await publicClient.readContract({
     address: blancAddress,
     abi: blancCoreAbi,
-    functionName: "commits",
+    functionName: "getCommitCount",
     args: [epochId, account.address],
-  }) as `0x${string}`;
+  }) as bigint;
 
-  if (onChainCommitHash === "0x0000000000000000000000000000000000000000000000000000000000000000") {
-    console.log(`\n❌ ERROR: No commit found on-chain for this address and epoch.`);
+  if (commitCount === 0n) {
+    console.log(`\n❌ ERROR: No commits found on-chain for this address and epoch.`);
     console.log(`   You need to commit first before revealing.`);
     return;
   }
 
-  let storedOrder: StoredOrder | undefined;
-  for (const o of localOrders[key]) {
-    if (o.commitHash === onChainCommitHash) {
-      storedOrder = o;
-      break;
-    }
+  const onChainCommitHashes: `0x${string}`[] = [];
+  for (let i = 0; i < Number(commitCount); i++) {
+    const commitHash = await publicClient.readContract({
+      address: blancAddress,
+      abi: blancCoreAbi,
+      functionName: "commits",
+      args: [epochId, account.address, i],
+    }) as `0x${string}`;
+    onChainCommitHashes.push(commitHash);
   }
 
-  if (!storedOrder) {
+  let storedOrder: StoredOrder | undefined;
+  let commitIndex = -1;
+  
+  for (let i = 0; i < onChainCommitHashes.length; i++) {
+    const onChainCommitHash = onChainCommitHashes[i];
+    
     for (const o of localOrders[key]) {
       if (o.revealed) continue;
-      const isBuy = o.order.isBuy;
-      const testOrder: Order = {
-        maker: account.address as `0x${string}`,
-        isBuy: isBuy,
-        tokenIn: isBuy ? usdcAddress : daoTokenAddress,
-        tokenOut: isBuy ? daoTokenAddress : usdcAddress,
-        amount: BigInt(o.order.amount),
-        priceLimit: BigInt(o.order.priceLimit),
-        nonce: BigInt(o.order.nonce),
-        epoch: BigInt(o.order.epoch),
-      };
-      const computedHash = hashOrder(testOrder, o.salt as `0x${string}`);
-      if (computedHash === onChainCommitHash) {
+      if (o.commitHash === onChainCommitHash) {
         storedOrder = o;
-        storedOrder.order.tokenIn = testOrder.tokenIn;
-        storedOrder.order.tokenOut = testOrder.tokenOut;
-        storedOrder.commitHash = computedHash;
-        saveLocalOrders(localOrders);
+        commitIndex = i;
         break;
       }
     }
+    
+    if (!storedOrder) {
+      for (const o of localOrders[key]) {
+        if (o.revealed) continue;
+        const isBuy = o.order.isBuy;
+        const testOrder: Order = {
+          maker: account.address as `0x${string}`,
+          isBuy: isBuy,
+          tokenIn: isBuy ? usdcAddress : daoTokenAddress,
+          tokenOut: isBuy ? daoTokenAddress : usdcAddress,
+          amount: BigInt(o.order.amount),
+          priceLimit: BigInt(o.order.priceLimit),
+          nonce: BigInt(o.order.nonce),
+          epoch: BigInt(o.order.epoch),
+        };
+        const computedHash = hashOrder(testOrder, o.salt as `0x${string}`);
+        if (computedHash === onChainCommitHash) {
+          storedOrder = o;
+          storedOrder.order.tokenIn = testOrder.tokenIn;
+          storedOrder.order.tokenOut = testOrder.tokenOut;
+          storedOrder.commitHash = computedHash;
+          commitIndex = i;
+          saveLocalOrders(localOrders);
+          break;
+        }
+      }
+    }
+    
+    if (storedOrder) break;
   }
 
-  if (!storedOrder) {
-    console.log(`\n❌ ERROR: No local order matches the on-chain commit hash!`);
-    console.log(`   On-chain hash: ${onChainCommitHash}`);
+  if (!storedOrder || commitIndex === -1) {
+    console.log(`\n❌ ERROR: No local order matches any on-chain commit hash!`);
+    console.log(`   On-chain hashes: ${onChainCommitHashes.join(", ")}`);
     console.log(`   Epoch: ${epochId}, Maker: ${account.address}`);
     console.log(`\n   This means:`);
     console.log(`   - The order was committed on-chain, but the salt/order details are not in localOrders.json`);
@@ -460,7 +486,7 @@ async function revealOrder(epochId: number, makerIndex: number) {
     address: blancAddress,
     abi: blancCoreAbi,
     functionName: "revealOrder",
-    args: [epochId, orderTuple, storedOrder.salt as `0x${string}`],
+    args: [epochId, orderTuple, storedOrder.salt as `0x${string}`, commitIndex],
   });
 
   console.log(`Transaction hash: ${hash}`);

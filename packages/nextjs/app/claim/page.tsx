@@ -16,6 +16,7 @@ interface Allocation {
   clearingPrice: string;
   leaf: string;
   proof: string[];
+  orderIndex?: number;
 }
 
 interface ProofData {
@@ -48,7 +49,7 @@ const ClaimPage: NextPage = () => {
   const { data: claimed } = useScaffoldReadContract({
     contractName: "BLANCCore",
     functionName: "claimed",
-    args: [epochId, address],
+    args: [epochId, address, autoLoadedAllocation?.orderIndex ?? 0],
   });
 
   const { data: daoTokenInfo } = useDeployedContractInfo({ contractName: "DAOToken" });
@@ -144,11 +145,12 @@ const ClaimPage: NextPage = () => {
       await writeContractAsync({
         functionName: "claim",
         args: [
-          epochId,
+          Number(epochId),
           tokenOut,
           BigInt(allocation.filledAmount),
           allocation.isBuy,
           allocation.proof as `0x${string}`[],
+          BigInt(allocation.orderIndex ?? 0),
         ],
       });
 

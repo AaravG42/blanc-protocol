@@ -1,0 +1,26 @@
+[
+  {
+    "index": 0,
+    "address": "0x0203A75243dfB871c562D69333EF848615A9eEA7",
+    "privateKey": "0x1997063331dd9013ed875e5a1d86a3ae46e3a28f8b4c05f5b43bcf27f3cf56bc",
+    "envVar": "MAKER_0_PRIVATE_KEY"
+  },
+  {
+    "index": 1,
+    "address": "0x6694091c260be7317B4AB212668a1F5dc285408f",
+    "privateKey": "0xf0bae7c52ffab1bcb60b3a65399e2741b0762a7d0e63f592728771203f072266",
+    "envVar": "MAKER_1_PRIVATE_KEY"
+  },
+  {
+    "index": 2,
+    "address": "0x1F7e49885121bda45678A74c963ee624d29d9bb1",
+    "privateKey": "0xb9affe96306ce1dbb77bc24a22bd51cc8e910a02d6366b6ae2eeda039b40bee6",
+    "envVar": "MAKER_2_PRIVATE_KEY"
+  },
+  {
+    "index": 3,
+    "address": "0xfD0DE5D2b384Ee20C8a0BB7925aE9A7797e2907E",
+    "privateKey": "0xf5bb100a21744d12e7c00e2f31ff8c904caef250ea3c061b106f1d4e2e540a50",
+    "envVar": "MAKER_3_PRIVATE_KEY"
+  }
+]

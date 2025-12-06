@@ -570,12 +570,20 @@ async function runBatch(epochId: number, publish: boolean = true) {
   if (publish) {
     console.log("\n=== Publishing Provisional Settlement ===");
 
-    const privateKey = NETWORK === "sepolia" 
+    let privateKey = NETWORK === "sepolia" 
       ? (process.env.DEPLOYER_PRIVATE_KEY || process.env.BATCHER_PRIVATE_KEY || "")
       : (process.env.DEPLOYER_PRIVATE_KEY || "0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80");
 
     if (!privateKey) {
       throw new Error("DEPLOYER_PRIVATE_KEY or BATCHER_PRIVATE_KEY must be set for Sepolia");
+    }
+
+    if (!privateKey.startsWith("0x")) {
+      privateKey = `0x${privateKey}`;
+    }
+
+    if (privateKey.length !== 66) {
+      throw new Error(`Invalid private key length: ${privateKey.length}. Expected 66 characters (including 0x prefix)`);
     }
 
     const account = privateKeyToAccount(privateKey as `0x${string}`);

@@ -22,7 +22,7 @@ node_modules
 # cli
 dist
 
-# Sepolia test accounts (contains private keys!)
-packages/hardhat/sepolia-accounts.json
-.env.local
-.env
+# # Sepolia test accounts (contains private keys!)
+# packages/hardhat/sepolia-accounts.json
+# .env.local
+# .env

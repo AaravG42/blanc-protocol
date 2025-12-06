@@ -91,18 +91,20 @@ describe("BLANCCore", function () {
         .to.emit(blancCore, "OrderCommitted")
         .withArgs(epoch, seller1.address, commitHash);
 
-      expect(await blancCore.commits(epoch, seller1.address)).to.equal(commitHash);
+      const commits = await blancCore.commits(epoch, seller1.address, 0);
+      expect(commits).to.equal(commitHash);
     });
 
-    it("should reject commits from same address twice", async function () {
+    it("should allow multiple commits from same address", async function () {
       const epoch = await blancCore.currentEpoch();
       const salt1 = generateSalt();
       const salt2 = generateSalt();
 
       await blancCore.connect(seller1).commitOrder(epoch, salt1);
-      await expect(blancCore.connect(seller1).commitOrder(epoch, salt2)).to.be.revertedWith(
-        "Already committed"
-      );
+      await blancCore.connect(seller1).commitOrder(epoch, salt2);
+
+      const count = await blancCore.getCommitCount(epoch, seller1.address);
+      expect(count).to.equal(2);
     });
   });
 
@@ -111,7 +113,7 @@ describe("BLANCCore", function () {
       const epoch = await blancCore.currentEpoch();
       const epochStartBlock = await blancCore.epochStartBlock();
       const currentBlock = await ethers.provider.getBlockNumber();
-      const commitEndBlock = Number(epochStartBlock) + 20;
+      const commitEndBlock = Number(epochStartBlock) + 7;
       const blocksToMine = commitEndBlock - currentBlock + 1;
 
       const order = {
@@ -137,17 +139,17 @@ describe("BLANCCore", function () {
       expect(await blancCore.currentPhase(epoch)).to.equal(1);
 
       await expect(
-        blancCore.connect(seller1).revealOrder(epoch, order, salt)
+        blancCore.connect(seller1).revealOrder(epoch, order, salt, 0)
       ).to.emit(blancCore, "OrderRevealed");
 
-      expect(await blancCore.revealed(epoch, seller1.address)).to.be.true;
+      expect(await blancCore.revealed(epoch, seller1.address, 0)).to.be.true;
     });
 
     it("should reject reveals with wrong hash", async function () {
       const epoch = await blancCore.currentEpoch();
       const epochStartBlock = await blancCore.epochStartBlock();
       const currentBlock = await ethers.provider.getBlockNumber();
-      const commitEndBlock = Number(epochStartBlock) + 20;
+      const commitEndBlock = Number(epochStartBlock) + 7;
       const blocksToMine = commitEndBlock - currentBlock + 1;
 
       const order = {
@@ -172,7 +174,7 @@ describe("BLANCCore", function () {
       }
 
       await expect(
-        blancCore.connect(seller1).revealOrder(epoch, order, wrongSalt)
+        blancCore.connect(seller1).revealOrder(epoch, order, wrongSalt, 0)
       ).to.be.revertedWith("Commit hash mismatch");
     });
   });
@@ -199,16 +201,16 @@ describe("BLANCCore", function () {
       await blancCore.connect(seller1).commitOrder(epoch, commitHash);
 
       let currentBlock = await ethers.provider.getBlockNumber();
-      const commitEndBlock = Number(epochStartBlock) + 20;
+      const commitEndBlock = Number(epochStartBlock) + 7;
       let blocksToMine = commitEndBlock - currentBlock + 1;
       for (let i = 0; i < blocksToMine; i++) {
         await ethers.provider.send("evm_mine", []);
       }
 
-      await blancCore.connect(seller1).revealOrder(epoch, order, salt);
+      await blancCore.connect(seller1).revealOrder(epoch, order, salt, 0);
 
       currentBlock = await ethers.provider.getBlockNumber();
-      const revealEndBlock = Number(epochStartBlock) + 28;
+      const revealEndBlock = Number(epochStartBlock) + 14;
       blocksToMine = revealEndBlock - currentBlock + 1;
       for (let i = 0; i < blocksToMine; i++) {
         await ethers.provider.send("evm_mine", []);
@@ -252,16 +254,16 @@ describe("BLANCCore", function () {
       await blancCore.connect(seller1).commitOrder(epoch, commitHash);
 
       let currentBlock = await ethers.provider.getBlockNumber();
-      const commitEndBlock = Number(epochStartBlock) + 20;
+      const commitEndBlock = Number(epochStartBlock) + 7;
       let blocksToMine = commitEndBlock - currentBlock + 1;
       for (let i = 0; i < blocksToMine; i++) {
         await ethers.provider.send("evm_mine", []);
       }
 
-      await blancCore.connect(seller1).revealOrder(epoch, order, salt);
+      await blancCore.connect(seller1).revealOrder(epoch, order, salt, 0);
 
       currentBlock = await ethers.provider.getBlockNumber();
-      const revealEndBlock = Number(epochStartBlock) + 28;
+      const revealEndBlock = Number(epochStartBlock) + 14;
       blocksToMine = revealEndBlock - currentBlock + 1;
       for (let i = 0; i < blocksToMine; i++) {
         await ethers.provider.send("evm_mine", []);
@@ -275,7 +277,7 @@ describe("BLANCCore", function () {
 
       await blancCore.publishProvisional(epoch, merkleRoot, clearingPrice, entropyBlock);
 
-      for (let i = 0; i < 25; i++) {
+      for (let i = 0; i < 3; i++) {
         await ethers.provider.send("evm_mine", []);
       }
 
@@ -306,16 +308,16 @@ describe("BLANCCore", function () {
       await blancCore.connect(seller1).commitOrder(epoch, commitHash);
 
       let currentBlock = await ethers.provider.getBlockNumber();
-      const commitEndBlock = Number(epochStartBlock) + 20;
+      const commitEndBlock = Number(epochStartBlock) + 7;
       let blocksToMine = commitEndBlock - currentBlock + 1;
       for (let i = 0; i < blocksToMine; i++) {
         await ethers.provider.send("evm_mine", []);
       }
 
-      await blancCore.connect(seller1).revealOrder(epoch, order, salt);
+      await blancCore.connect(seller1).revealOrder(epoch, order, salt, 0);
 
       currentBlock = await ethers.provider.getBlockNumber();
-      const revealEndBlock = Number(epochStartBlock) + 28;
+      const revealEndBlock = Number(epochStartBlock) + 14;
       blocksToMine = revealEndBlock - currentBlock + 1;
       for (let i = 0; i < blocksToMine; i++) {
         await ethers.provider.send("evm_mine", []);

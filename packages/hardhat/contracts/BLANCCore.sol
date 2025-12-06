@@ -20,8 +20,8 @@ contract BLANCCore {
     enum Phase { Commit, Reveal, Published, Challenge, Disputed, RecomputeRequired, Finalized }
 
     uint32 public constant EPOCH_LENGTH_BLOCKS = 7;
-    uint32 public constant REVEAL_LENGTH_BLOCKS = 7;
-    uint32 public constant REORG_BUFFER = 2;
+    uint32 public constant REVEAL_LENGTH_BLOCKS = 10;
+    uint32 public constant REORG_BUFFER = 1;
     uint32 public constant CHALLENGE_WINDOW_BLOCKS = 2;
     uint256 public constant DISPUTE_BOND = 0.0000000001 ether;
     uint256 public constant MAX_DISPUTES_PER_EPOCH = 5;
@@ -44,12 +44,12 @@ contract BLANCCore {
         bool invalidated;
     }
 
-    mapping(uint32 => mapping(address => bytes32)) public commits;
-    mapping(uint32 => mapping(address => bool)) public revealed;
-    mapping(uint32 => mapping(address => Order)) public revealedOrders;
+    mapping(uint32 => mapping(address => bytes32[])) public commits;
+    mapping(uint32 => mapping(address => mapping(uint256 => bool))) public revealed;
+    mapping(uint32 => mapping(address => Order[])) public revealedOrders;
     mapping(uint32 => address[]) public epochMakers;
     mapping(uint32 => EpochData) public epochs;
-    mapping(uint32 => mapping(address => bool)) public claimed;
+    mapping(uint32 => mapping(address => mapping(uint256 => bool))) public claimed;
 
     event OrderCommitted(uint32 indexed epochId, address indexed maker, bytes32 commitHash);
     event OrderRevealed(uint32 indexed epochId, address indexed maker, Order order);
@@ -118,9 +118,6 @@ contract BLANCCore {
             if (data.disputeCount > 0) {
                 return Phase.Disputed;
             }
-            if (block.number < data.publishedBlock + CHALLENGE_WINDOW_BLOCKS) {
-                return Phase.Challenge;
-            }
             return Phase.Challenge;
         }
 
@@ -143,29 +140,32 @@ contract BLANCCore {
     function commitOrder(uint32 epochId, bytes32 commitHash) external {
         require(epochId == currentEpoch, "Invalid epoch");
         require(currentPhase(epochId) == Phase.Commit, "Not commit phase");
-        require(commits[epochId][msg.sender] == bytes32(0), "Already committed");
 
-        commits[epochId][msg.sender] = commitHash;
-        epochMakers[epochId].push(msg.sender);
+        if (commits[epochId][msg.sender].length == 0) {
+            epochMakers[epochId].push(msg.sender);
+        }
+        
+        commits[epochId][msg.sender].push(commitHash);
 
         emit OrderCommitted(epochId, msg.sender, commitHash);
     }
 
-    function revealOrder(uint32 epochId, Order calldata order, bytes32 salt) external {
+    function revealOrder(uint32 epochId, Order calldata order, bytes32 salt, uint256 commitIndex) external {
         require(epochId == currentEpoch, "Invalid epoch");
         require(currentPhase(epochId) == Phase.Reveal, "Not reveal phase");
         require(order.maker == msg.sender, "Not order maker");
         require(order.epoch == epochId, "Order epoch mismatch");
-        require(!revealed[epochId][msg.sender], "Already revealed");
+        require(commitIndex < commits[epochId][msg.sender].length, "Invalid commit index");
+        require(!revealed[epochId][msg.sender][commitIndex], "Already revealed");
 
-        bytes32 commitHash = commits[epochId][msg.sender];
+        bytes32 commitHash = commits[epochId][msg.sender][commitIndex];
         require(commitHash != bytes32(0), "No commit found");
 
         bytes32 computedHash = order.hash(salt);
         require(computedHash == commitHash, "Commit hash mismatch");
 
-        revealed[epochId][msg.sender] = true;
-        revealedOrders[epochId][msg.sender] = order;
+        revealed[epochId][msg.sender][commitIndex] = true;
+        revealedOrders[epochId][msg.sender].push(order);
 
         emit OrderRevealed(epochId, msg.sender, order);
     }
@@ -246,13 +246,15 @@ contract BLANCCore {
         address tokenOut,
         uint256 filledAmount,
         bool isBuy,
-        bytes32[] calldata proof
+        bytes32[] calldata proof,
+        uint256 orderIndex
     ) external {
         EpochData storage data = epochs[epochId];
         require(data.finalized, "Epoch not finalized");
-        require(!claimed[epochId][msg.sender], "Already claimed");
+        require(orderIndex < revealedOrders[epochId][msg.sender].length, "Invalid order index");
+        require(!claimed[epochId][msg.sender][orderIndex], "Already claimed");
 
-        Order storage order = revealedOrders[epochId][msg.sender];
+        Order storage order = revealedOrders[epochId][msg.sender][orderIndex];
         require(order.maker == msg.sender, "No order found");
 
         bytes32 leaf = OrderLib.computeLeaf(
@@ -267,7 +269,7 @@ contract BLANCCore {
 
         require(MerkleLib.verify(data.merkleRoot, leaf, proof), "Invalid proof");
 
-        claimed[epochId][msg.sender] = true;
+        claimed[epochId][msg.sender][orderIndex] = true;
         escrowManager.release(msg.sender, tokenOut, filledAmount);
 
         emit Claimed(epochId, msg.sender, filledAmount);
@@ -277,8 +279,17 @@ contract BLANCCore {
         return epochMakers[epochId];
     }
 
-    function getRevealedOrder(uint32 epochId, address maker) external view returns (Order memory) {
+    function getRevealedOrders(uint32 epochId, address maker) external view returns (Order[] memory) {
         return revealedOrders[epochId][maker];
+    }
+
+    function getRevealedOrder(uint32 epochId, address maker, uint256 index) external view returns (Order memory) {
+        require(index < revealedOrders[epochId][maker].length, "Invalid index");
+        return revealedOrders[epochId][maker][index];
+    }
+
+    function getCommitCount(uint32 epochId, address maker) external view returns (uint256) {
+        return commits[epochId][maker].length;
     }
 
     function getEpochData(uint32 epochId) external view returns (
