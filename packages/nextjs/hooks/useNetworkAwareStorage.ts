@@ -1,6 +1,7 @@
 import { useEffect, useState, useCallback, useRef } from "react";
 import { useScaffoldReadContract } from "~~/hooks/scaffold-eth";
 import { useBlockNumber } from "wagmi";
+import { useTargetNetwork } from "~~/hooks/scaffold-eth/useTargetNetwork";
 
 const STORAGE_VERSION_KEY = "blanc_epoch_version";
 const CLEAR_STORAGE_KEY = "blanc_clear_storage";
@@ -25,6 +26,7 @@ export function useNetworkAwareStorage<T>(key: string, defaultValue: T): [T, (va
   
   const isInitialized = useRef(false);
   const lastVersionRef = useRef<string>("");
+  const { targetNetwork } = useTargetNetwork();
   
   const { data: currentEpoch } = useScaffoldReadContract({
     contractName: "BLANCCore",
@@ -37,6 +39,10 @@ export function useNetworkAwareStorage<T>(key: string, defaultValue: T): [T, (va
   });
 
   const { data: currentBlock } = useBlockNumber({ watch: false });
+  
+  const networkKey = `${key}_chain_${targetNetwork.id}`;
+  const networkVersionKey = `${STORAGE_VERSION_KEY}_chain_${targetNetwork.id}`;
+  const networkLastBlockKey = `${LAST_BLOCK_KEY}_chain_${targetNetwork.id}`;
 
   useEffect(() => {
     if (typeof window === "undefined" || currentEpoch === undefined || epochStartBlock === undefined || currentBlock === undefined) return;
@@ -51,16 +57,16 @@ export function useNetworkAwareStorage<T>(key: string, defaultValue: T): [T, (va
       return;
     }
 
-    const lastBlockStr = localStorage.getItem(LAST_BLOCK_KEY);
+    const lastBlockStr = localStorage.getItem(networkLastBlockKey);
     const lastBlock = lastBlockStr ? BigInt(lastBlockStr) : null;
     
     if (lastBlock !== null && currentBlock < lastBlock) {
       console.log("Chain restart detected (block number decreased), clearing BLANC storage...");
       clearAllBlancData();
-      localStorage.setItem(LAST_BLOCK_KEY, currentBlock.toString());
+      localStorage.setItem(networkLastBlockKey, currentBlock.toString());
       setData(defaultValue);
       lastVersionRef.current = `${currentEpoch}-${epochStartBlock}`;
-      localStorage.setItem(STORAGE_VERSION_KEY, lastVersionRef.current);
+      localStorage.setItem(networkVersionKey, lastVersionRef.current);
       isInitialized.current = true;
       return;
     }
@@ -68,9 +74,9 @@ export function useNetworkAwareStorage<T>(key: string, defaultValue: T): [T, (va
     const currentVersion = `${currentEpoch}-${epochStartBlock}`;
     
     if (!isInitialized.current) {
-      localStorage.setItem(LAST_BLOCK_KEY, currentBlock.toString());
+      localStorage.setItem(networkLastBlockKey, currentBlock.toString());
       
-      const storedVersion = localStorage.getItem(STORAGE_VERSION_KEY);
+      const storedVersion = localStorage.getItem(networkVersionKey);
       
       if (storedVersion && storedVersion !== currentVersion) {
         console.log("Epoch/block changed, clearing BLANC storage...");
@@ -78,7 +84,7 @@ export function useNetworkAwareStorage<T>(key: string, defaultValue: T): [T, (va
         setData(defaultValue);
       } else {
         try {
-          const stored = localStorage.getItem(key);
+          const stored = localStorage.getItem(networkKey);
           if (stored) {
             setData(JSON.parse(stored));
           }
@@ -87,25 +93,25 @@ export function useNetworkAwareStorage<T>(key: string, defaultValue: T): [T, (va
         }
       }
       
-      localStorage.setItem(STORAGE_VERSION_KEY, currentVersion);
+      localStorage.setItem(networkVersionKey, currentVersion);
       lastVersionRef.current = currentVersion;
       isInitialized.current = true;
     }
-  }, [currentEpoch, epochStartBlock, currentBlock]);
+  }, [currentEpoch, epochStartBlock, currentBlock, networkKey, networkVersionKey, networkLastBlockKey]);
 
   const setValue = useCallback((value: T) => {
     setData(value);
     if (typeof window !== "undefined") {
-      localStorage.setItem(key, JSON.stringify(value));
+      localStorage.setItem(networkKey, JSON.stringify(value));
     }
-  }, [key]);
+  }, [networkKey]);
 
   const clearValue = useCallback(() => {
     setData(defaultValue);
     if (typeof window !== "undefined") {
-      localStorage.removeItem(key);
+      localStorage.removeItem(networkKey);
     }
-  }, [key, defaultValue]);
+  }, [networkKey, defaultValue]);
 
   return [data, setValue, clearValue];
 }

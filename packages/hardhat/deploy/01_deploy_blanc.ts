@@ -91,12 +91,12 @@ const deployBLANC: DeployFunction = async function (hre: HardhatRuntimeEnvironme
   console.log("Setting up deployer account...");
   const deployerDaoBalance = await daoTokenContract.balanceOf(deployer);
   const deployerUsdcBalance = await usdcContract.balanceOf(deployer);
-  
+
   if (deployerDaoBalance < parseUnits("50000", 18)) {
     await daoTokenContract.mint(deployer, parseUnits("100000", 18));
     console.log(`  Minted 100,000 DAO to deployer`);
   }
-  
+
   if (deployerUsdcBalance < parseUnits("25000", 6)) {
     await usdcContract.mint(deployer, parseUnits("50000", 6));
     console.log(`  Minted 50,000 USDC to deployer`);
@@ -116,15 +116,15 @@ const deployBLANC: DeployFunction = async function (hre: HardhatRuntimeEnvironme
 
   for (let i = 1; i < Math.min(signers.length, 6); i++) {
     const account = signers[i];
-    
+
     const daoBalance = await daoTokenContract.balanceOf(account.address);
     const usdcBalance = await usdcContract.balanceOf(account.address);
-    
+
     if (daoBalance < parseUnits("50000", 18)) {
       await daoTokenContract.connect(deployerSigner).mint(account.address, parseUnits("100000", 18));
       console.log(`  Minted 100,000 DAO to ${account.address}`);
     }
-    
+
     if (usdcBalance < parseUnits("25000", 6)) {
       await usdcContract.connect(deployerSigner).mint(account.address, parseUnits("50000", 6));
       console.log(`  Minted 50,000 USDC to ${account.address}`);
@@ -169,5 +169,3 @@ const deployBLANC: DeployFunction = async function (hre: HardhatRuntimeEnvironme
 export default deployBLANC;
 
 deployBLANC.tags = ["BLANC"];
-
-

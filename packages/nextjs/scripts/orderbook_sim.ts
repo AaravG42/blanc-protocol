@@ -6,10 +6,12 @@ import {
   encodePacked,
   toHex,
 } from "viem";
-import { hardhat } from "viem/chains";
+import { hardhat, sepolia } from "viem/chains";
 import { privateKeyToAccount } from "viem/accounts";
 import * as fs from "fs";
 import * as path from "path";
+
+const NETWORK = process.env.NETWORK || "localhost";
 
 interface Order {
   maker: `0x${string}`;
@@ -38,16 +40,6 @@ interface StoredOrder {
   revealed: boolean;
 }
 
-function loadBlancCoreAbi() {
-  const deployedPath = path.join(__dirname, "../../hardhat/deployments/localhost");
-  const blancDeployment = JSON.parse(
-    fs.readFileSync(path.join(deployedPath, "BLANCCore.json"), "utf-8")
-  );
-  return blancDeployment.abi;
-}
-
-const blancCoreAbi = loadBlancCoreAbi();
-
 const HARDHAT_ACCOUNTS = [
   "0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80",
   "0x59c6995e998f97a5a0044966f0945389dc9e86dae88c7a8412f4603b6b78690d",
@@ -56,6 +48,41 @@ const HARDHAT_ACCOUNTS = [
   "0x47e179ec197488593b187f80a00eb0da91f1b9d0b13f8733639f19c30a34926a",
   "0x8b3a350cf5c34c9194ca85829a2df0ec3153be0318b5e2d3348e872092edffba",
 ];
+
+function getNetworkConfig() {
+  if (NETWORK === "sepolia") {
+    return {
+      chain: sepolia,
+      rpcUrl: process.env.SEPOLIA_RPC_URL || `https://eth-sepolia.g.alchemy.com/v2/${process.env.ALCHEMY_API_KEY || "cR4WnXePioePZ5fFrnSiR"}`,
+      deploymentPath: path.join(__dirname, "../../hardhat/deployments/sepolia"),
+      getPrivateKey: (index: number) => {
+        const envKeys = [
+          process.env.MAKER_0_PRIVATE_KEY,
+          process.env.MAKER_1_PRIVATE_KEY,
+          process.env.MAKER_2_PRIVATE_KEY,
+          process.env.MAKER_3_PRIVATE_KEY,
+          process.env.MAKER_4_PRIVATE_KEY,
+          process.env.MAKER_5_PRIVATE_KEY,
+        ];
+        return envKeys[index] || process.env.DEPLOYER_PRIVATE_KEY || "";
+      },
+    };
+  } else {
+    return {
+      chain: hardhat,
+      rpcUrl: "http://127.0.0.1:8545",
+      deploymentPath: path.join(__dirname, "../../hardhat/deployments/localhost"),
+      getPrivateKey: (index: number) => HARDHAT_ACCOUNTS[index] || HARDHAT_ACCOUNTS[0],
+    };
+  }
+}
+
+function loadBlancCoreAbi(deploymentPath: string) {
+  const blancDeployment = JSON.parse(
+    fs.readFileSync(path.join(deploymentPath, "BLANCCore.json"), "utf-8")
+  );
+  return blancDeployment.abi;
+}
 
 const LOCAL_ORDERS_FILE = path.join(__dirname, "localOrders.json");
 
@@ -107,6 +134,41 @@ function hashOrder(order: Order, salt: `0x${string}`): `0x${string}` {
   );
 }
 
+async function checkCommit(epochId: number, makerIndex: number): Promise<boolean> {
+  const networkConfig = getNetworkConfig();
+  const blancCoreAbi = loadBlancCoreAbi(networkConfig.deploymentPath);
+
+  const publicClient = createPublicClient({
+    chain: networkConfig.chain,
+    transport: http(networkConfig.rpcUrl),
+  });
+
+  const blancDeployment = JSON.parse(
+    fs.readFileSync(path.join(networkConfig.deploymentPath, "BLANCCore.json"), "utf-8")
+  );
+  const blancAddress = blancDeployment.address as `0x${string}`;
+
+  const privateKeyStr = networkConfig.getPrivateKey(makerIndex);
+  if (!privateKeyStr) {
+    throw new Error(`No private key found for maker index ${makerIndex}. Set MAKER_${makerIndex}_PRIVATE_KEY or DEPLOYER_PRIVATE_KEY env var.`);
+  }
+  const privateKey = privateKeyStr as `0x${string}`;
+  const account = privateKeyToAccount(privateKey);
+
+  try {
+    const existingCommit = await publicClient.readContract({
+      address: blancAddress,
+      abi: blancCoreAbi,
+      functionName: "commits",
+      args: [epochId, account.address],
+    }) as `0x${string}`;
+
+    return existingCommit !== "0x0000000000000000000000000000000000000000000000000000000000000000";
+  } catch (error) {
+    return false;
+  }
+}
+
 async function commitOrder(
   epochId: number,
   makerIndex: number,
@@ -114,30 +176,36 @@ async function commitOrder(
   amount: bigint,
   priceLimit: bigint
 ) {
+  const networkConfig = getNetworkConfig();
+  const blancCoreAbi = loadBlancCoreAbi(networkConfig.deploymentPath);
+
   const publicClient = createPublicClient({
-    chain: hardhat,
-    transport: http("http://127.0.0.1:8545"),
+    chain: networkConfig.chain,
+    transport: http(networkConfig.rpcUrl),
   });
 
-  const deployedPath = path.join(__dirname, "../../hardhat/deployments/localhost");
   const blancDeployment = JSON.parse(
-    fs.readFileSync(path.join(deployedPath, "BLANCCore.json"), "utf-8")
+    fs.readFileSync(path.join(networkConfig.deploymentPath, "BLANCCore.json"), "utf-8")
   );
   const daoTokenDeployment = JSON.parse(
-    fs.readFileSync(path.join(deployedPath, "DAOToken.json"), "utf-8")
+    fs.readFileSync(path.join(networkConfig.deploymentPath, "DAOToken.json"), "utf-8")
   );
   const usdcDeployment = JSON.parse(
-    fs.readFileSync(path.join(deployedPath, "USDCMock.json"), "utf-8")
+    fs.readFileSync(path.join(networkConfig.deploymentPath, "USDCMock.json"), "utf-8")
   );
 
   const blancAddress = blancDeployment.address as `0x${string}`;
   const daoTokenAddress = daoTokenDeployment.address as `0x${string}`;
   const usdcAddress = usdcDeployment.address as `0x${string}`;
 
-  const privateKey = HARDHAT_ACCOUNTS[makerIndex] as `0x${string}`;
+  const privateKeyStr = networkConfig.getPrivateKey(makerIndex);
+  if (!privateKeyStr) {
+    throw new Error(`No private key found for maker index ${makerIndex}. Set MAKER_${makerIndex}_PRIVATE_KEY or DEPLOYER_PRIVATE_KEY env var.`);
+  }
+  const privateKey = privateKeyStr as `0x${string}`;
   const account = privateKeyToAccount(privateKey);
 
-  const nonce = BigInt(Date.now());
+  const nonce = BigInt(Date.now() * 1000 + Math.floor(Math.random() * 1000));
 
   const order: Order = {
     maker: account.address as `0x${string}`,
@@ -162,21 +230,67 @@ async function commitOrder(
 
   const walletClient = createWalletClient({
     account,
-    chain: hardhat,
-    transport: http("http://127.0.0.1:8545"),
+    chain: networkConfig.chain,
+    transport: http(networkConfig.rpcUrl),
   });
 
-  const hash = await walletClient.writeContract({
-    address: blancAddress,
-    abi: blancCoreAbi,
-    functionName: "commitOrder",
-    args: [epochId, commitHash],
-  });
+  try {
+    const existingCommit = await publicClient.readContract({
+      address: blancAddress,
+      abi: blancCoreAbi,
+      functionName: "commits",
+      args: [epochId, account.address],
+    }) as `0x${string}`;
 
-  console.log(`Transaction hash: ${hash}`);
+    if (existingCommit !== "0x0000000000000000000000000000000000000000000000000000000000000000") {
+      console.log(`⚠️  Already committed for this epoch. Existing commit: ${existingCommit}`);
+      console.log(`   To commit a new order, wait for next epoch or use a different account.`);
+      
+      const localOrders = loadLocalOrders();
+      const key = `${epochId}-${account.address}`;
+      const existingOrders = localOrders[key] || [];
+      const matchingOrder = existingOrders.find(o => o.commitHash === existingCommit);
+      
+      if (!matchingOrder) {
+        console.log(`\n   ⚠️  WARNING: Commit exists on-chain but not in localOrders.json!`);
+        console.log(`   This means you won't be able to reveal without the salt.`);
+        console.log(`   The order details (salt) are needed to reveal.`);
+        console.log(`\n   If you have the salt elsewhere, you can manually add it to localOrders.json.`);
+        console.log(`   Otherwise, you'll need to wait for the next epoch to commit a new order.`);
+      } else {
+        console.log(`   ✓ Order found in localOrders.json - you can reveal it.`);
+      }
+      
+      return;
+    }
+  } catch (error) {
+    console.log("⚠️  Could not check existing commit, proceeding...");
+  }
 
-  const receipt = await publicClient.waitForTransactionReceipt({ hash });
-  console.log(`Confirmed in block ${receipt.blockNumber}`);
+  try {
+    const hash = await walletClient.writeContract({
+      address: blancAddress,
+      abi: blancCoreAbi,
+      functionName: "commitOrder",
+      args: [epochId, commitHash],
+    });
+
+    console.log(`Transaction hash: ${hash}`);
+
+    const receipt = await publicClient.waitForTransactionReceipt({ hash });
+    console.log(`✅ Confirmed in block ${receipt.blockNumber}`);
+  } catch (error: any) {
+    if (error.message?.includes("Already committed") || error.reason === "Already committed") {
+      console.log(`\n⚠️  Already committed for this epoch!`);
+      console.log(`   Each maker can only commit once per epoch.`);
+      console.log(`   Solutions:`);
+      console.log(`   1. Wait for next epoch`);
+      console.log(`   2. Use a different maker account (different MAKER_X_PRIVATE_KEY)`);
+      console.log(`   3. Reset epoch start (if you're the owner)`);
+      return;
+    }
+    throw error;
+  }
 
   const localOrders = loadLocalOrders();
   const key = `${epochId}-${account.address}`;
@@ -202,27 +316,33 @@ async function commitOrder(
 }
 
 async function revealOrder(epochId: number, makerIndex: number) {
+  const networkConfig = getNetworkConfig();
+  const blancCoreAbi = loadBlancCoreAbi(networkConfig.deploymentPath);
+
   const publicClient = createPublicClient({
-    chain: hardhat,
-    transport: http("http://127.0.0.1:8545"),
+    chain: networkConfig.chain,
+    transport: http(networkConfig.rpcUrl),
   });
 
-  const deployedPath = path.join(__dirname, "../../hardhat/deployments/localhost");
   const blancDeployment = JSON.parse(
-    fs.readFileSync(path.join(deployedPath, "BLANCCore.json"), "utf-8")
+    fs.readFileSync(path.join(networkConfig.deploymentPath, "BLANCCore.json"), "utf-8")
   );
   const daoTokenDeployment = JSON.parse(
-    fs.readFileSync(path.join(deployedPath, "DAOToken.json"), "utf-8")
+    fs.readFileSync(path.join(networkConfig.deploymentPath, "DAOToken.json"), "utf-8")
   );
   const usdcDeployment = JSON.parse(
-    fs.readFileSync(path.join(deployedPath, "USDCMock.json"), "utf-8")
+    fs.readFileSync(path.join(networkConfig.deploymentPath, "USDCMock.json"), "utf-8")
   );
 
   const blancAddress = blancDeployment.address as `0x${string}`;
   const daoTokenAddress = daoTokenDeployment.address as `0x${string}`;
   const usdcAddress = usdcDeployment.address as `0x${string}`;
 
-  const privateKey = HARDHAT_ACCOUNTS[makerIndex] as `0x${string}`;
+  const privateKeyStr = networkConfig.getPrivateKey(makerIndex);
+  if (!privateKeyStr) {
+    throw new Error(`No private key found for maker index ${makerIndex}. Set MAKER_${makerIndex}_PRIVATE_KEY or DEPLOYER_PRIVATE_KEY env var.`);
+  }
+  const privateKey = privateKeyStr as `0x${string}`;
   const account = privateKeyToAccount(privateKey);
 
   const localOrders = loadLocalOrders();
@@ -283,13 +403,16 @@ async function revealOrder(epochId: number, makerIndex: number) {
   if (!storedOrder) {
     console.log(`\n❌ ERROR: No local order matches the on-chain commit hash!`);
     console.log(`   On-chain hash: ${onChainCommitHash}`);
-    console.log(`\n   This likely means:`);
-    console.log(`   - You committed after the last time localOrders.json was synced`);
-    console.log(`   - Or contracts were redeployed`);
-    console.log(`\n   Solution:`);
-    console.log(`   1. Delete localOrders.json: rm packages/nextjs/scripts/localOrders.json`);
-    console.log(`   2. Recommit your orders`);
-    console.log(`   3. Then reveal again`);
+    console.log(`   Epoch: ${epochId}, Maker: ${account.address}`);
+    console.log(`\n   This means:`);
+    console.log(`   - The order was committed on-chain, but the salt/order details are not in localOrders.json`);
+    console.log(`   - This happens if you committed in a previous run or deleted localOrders.json`);
+    console.log(`\n   ⚠️  IMPORTANT: You CANNOT reveal without the salt!`);
+    console.log(`   The salt is needed to prove you know the order details.`);
+    console.log(`\n   Solutions:`);
+    console.log(`   1. If you have the salt elsewhere, add it to localOrders.json manually`);
+    console.log(`   2. If you don't have the salt, you must recommit the order in a new epoch`);
+    console.log(`   3. For testing: Delete localOrders.json and recommit: rm packages/nextjs/scripts/localOrders.json`);
     return;
   }
 
@@ -318,8 +441,8 @@ async function revealOrder(epochId: number, makerIndex: number) {
 
   const walletClient = createWalletClient({
     account,
-    chain: hardhat,
-    transport: http("http://127.0.0.1:8545"),
+    chain: networkConfig.chain,
+    transport: http(networkConfig.rpcUrl),
   });
 
   const orderTuple = {
@@ -404,8 +527,18 @@ if (action === "commit") {
   revealOrder(epochId, makerIndex).catch(console.error);
 } else if (action === "list") {
   listOrders(epochId).catch(console.error);
+} else if (action === "check-commit") {
+  checkCommit(epochId, makerIndex).then(committed => {
+    if (committed) {
+      console.log("Already committed");
+      process.exit(1);
+    } else {
+      console.log("Not committed");
+      process.exit(0);
+    }
+  }).catch(console.error);
 } else {
-  console.log("Unknown action. Use --action commit|reveal|list");
+  console.log("Unknown action. Use --action commit|reveal|list|check-commit");
 }
 
 

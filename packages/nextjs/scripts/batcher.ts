@@ -1,8 +1,10 @@
 import { createPublicClient, createWalletClient, http, keccak256, encodePacked } from "viem";
-import { hardhat } from "viem/chains";
+import { hardhat, sepolia } from "viem/chains";
 import { privateKeyToAccount } from "viem/accounts";
 import * as fs from "fs";
 import * as path from "path";
+
+const NETWORK = process.env.NETWORK || "localhost";
 
 const REORG_BUFFER = 2n;
 
@@ -34,16 +36,28 @@ interface MerkleTree {
   proofs: Map<string, `0x${string}`[]>;
 }
 
-function loadAbi(contractName: string) {
-  const deployedPath = path.join(__dirname, "../../hardhat/deployments/localhost");
+function getNetworkConfig() {
+  if (NETWORK === "sepolia") {
+    return {
+      chain: sepolia,
+      rpcUrl: process.env.SEPOLIA_RPC_URL || `https://eth-sepolia.g.alchemy.com/v2/${process.env.ALCHEMY_API_KEY || "cR4WnXePioePZ5fFrnSiR"}`,
+      deploymentPath: path.join(__dirname, "../../hardhat/deployments/sepolia"),
+    };
+  } else {
+    return {
+      chain: hardhat,
+      rpcUrl: "http://127.0.0.1:8545",
+      deploymentPath: path.join(__dirname, "../../hardhat/deployments/localhost"),
+    };
+  }
+}
+
+function loadAbi(contractName: string, deploymentPath: string) {
   const deployment = JSON.parse(
-    fs.readFileSync(path.join(deployedPath, `${contractName}.json`), "utf-8")
+    fs.readFileSync(path.join(deploymentPath, `${contractName}.json`), "utf-8")
   );
   return deployment.abi;
 }
-
-const blancCoreAbi = loadAbi("BLANCCore");
-const oracleManagerAbi = loadAbi("OracleManager");
 
 function computeLeaf(
   epoch: bigint,
@@ -245,23 +259,44 @@ function allocateAtPrice(
 }
 
 async function runBatch(epochId: number, publish: boolean = true) {
+  const networkConfig = getNetworkConfig();
+  const blancCoreAbi = loadAbi("BLANCCore", networkConfig.deploymentPath);
+  const oracleManagerAbi = loadAbi("OracleManager", networkConfig.deploymentPath);
+
   const publicClient = createPublicClient({
-    chain: hardhat,
-    transport: http("http://127.0.0.1:8545"),
+    chain: networkConfig.chain,
+    transport: http(networkConfig.rpcUrl),
   });
 
-  const deployedPath = path.join(__dirname, "../../hardhat/deployments/localhost");
   const blancCoreDeployment = JSON.parse(
-    fs.readFileSync(path.join(deployedPath, "BLANCCore.json"), "utf-8")
+    fs.readFileSync(path.join(networkConfig.deploymentPath, "BLANCCore.json"), "utf-8")
   );
   const oracleDeployment = JSON.parse(
-    fs.readFileSync(path.join(deployedPath, "OracleManager.json"), "utf-8")
+    fs.readFileSync(path.join(networkConfig.deploymentPath, "OracleManager.json"), "utf-8")
   );
 
   const blancCoreAddress = blancCoreDeployment.address as `0x${string}`;
   const oracleAddress = oracleDeployment.address as `0x${string}`;
 
   console.log(`\n=== BLANC Batcher - Epoch ${epochId} ===\n`);
+
+  const epochStartBlock = await publicClient.readContract({
+    address: blancCoreAddress,
+    abi: blancCoreAbi,
+    functionName: "epochStartBlock",
+    args: [],
+  }) as bigint;
+
+  const deployedBlock = (blancCoreDeployment.receipt?.blockNumber as number) || 0;
+  const fromBlock = NETWORK === "sepolia" 
+    ? (epochStartBlock > 0n ? epochStartBlock - 2n : BigInt(deployedBlock))
+    : 0n;
+
+  console.log(`Epoch start block: ${epochStartBlock}`);
+  console.log(`Querying from block: ${fromBlock}`);
+
+  const currentBlock = await publicClient.getBlockNumber();
+  console.log(`Current block: ${currentBlock}`);
 
   const logs = await publicClient.getLogs({
     address: blancCoreAddress,
@@ -290,9 +325,69 @@ async function runBatch(epochId: number, publish: boolean = true) {
     args: {
       epochId: epochId,
     },
-    fromBlock: 0n,
+    fromBlock: fromBlock,
     toBlock: "latest",
   });
+
+  console.log(`Found ${logs.length} OrderRevealed events for epoch ${epochId}`);
+
+  if (logs.length === 0) {
+    console.log("\n⚠️  No reveals found for this epoch!");
+    console.log("\nPossible reasons:");
+    console.log("  1. Orders were never revealed (check if reveal phase has passed)");
+    console.log("  2. Reveals happened in a different epoch");
+    console.log("  3. Query block range is incorrect");
+    
+    console.log("\nChecking for any OrderRevealed events (all epochs)...");
+    const allLogs = await publicClient.getLogs({
+      address: blancCoreAddress,
+      event: {
+        type: "event",
+        name: "OrderRevealed",
+        inputs: [
+          { type: "uint32", name: "epochId", indexed: true },
+          { type: "address", name: "maker", indexed: true },
+          {
+            type: "tuple",
+            name: "order",
+            components: [
+              { type: "address", name: "maker" },
+              { type: "bool", name: "isBuy" },
+              { type: "address", name: "tokenIn" },
+              { type: "address", name: "tokenOut" },
+              { type: "uint256", name: "amount" },
+              { type: "uint256", name: "priceLimit" },
+              { type: "uint256", name: "nonce" },
+              { type: "uint256", name: "epoch" },
+            ],
+          },
+        ],
+      },
+      fromBlock: fromBlock,
+      toBlock: "latest",
+    });
+    
+    if (allLogs.length > 0) {
+      console.log(`Found ${allLogs.length} OrderRevealed events total (across all epochs)`);
+      const epochCounts = new Map<number, number>();
+      allLogs.forEach(log => {
+        const epoch = Number((log.args as any).epochId);
+        epochCounts.set(epoch, (epochCounts.get(epoch) || 0) + 1);
+      });
+      console.log("Reveals by epoch:");
+      epochCounts.forEach((count, epoch) => {
+        console.log(`  Epoch ${epoch}: ${count} reveals`);
+      });
+    } else {
+      console.log("No OrderRevealed events found at all in the queried range.");
+    }
+    
+    console.log("\nTo reveal orders, run:");
+    console.log(`  yarn exec tsx scripts/orderbook_sim.ts --action reveal --epoch ${epochId} --maker X`);
+    console.log("(Replace X with the maker index: 0, 1, 2, 3, etc.)");
+    
+    return;
+  }
 
   const reveals: Order[] = logs.map((log) => {
     const args = log.args as { order: Order };
@@ -310,11 +405,6 @@ async function runBatch(epochId: number, publish: boolean = true) {
 
   console.log(`Found ${reveals.length} revealed orders`);
 
-  if (reveals.length === 0) {
-    console.log("No reveals found for this epoch");
-    return;
-  }
-
   const oraclePrice = await publicClient.readContract({
     address: oracleAddress,
     abi: oracleManagerAbi,
@@ -331,7 +421,6 @@ async function runBatch(epochId: number, publish: boolean = true) {
     args: [],
   }) as bigint;
 
-  const currentBlock = await publicClient.getBlockNumber();
   const entropyBlockNum = revealEndBlock - REORG_BUFFER;
 
   console.log(`Current block: ${currentBlock}`);
@@ -481,13 +570,19 @@ async function runBatch(epochId: number, publish: boolean = true) {
   if (publish) {
     console.log("\n=== Publishing Provisional Settlement ===");
 
-    const privateKey = process.env.DEPLOYER_PRIVATE_KEY || "0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80";
+    const privateKey = NETWORK === "sepolia" 
+      ? (process.env.DEPLOYER_PRIVATE_KEY || process.env.BATCHER_PRIVATE_KEY || "")
+      : (process.env.DEPLOYER_PRIVATE_KEY || "0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80");
+
+    if (!privateKey) {
+      throw new Error("DEPLOYER_PRIVATE_KEY or BATCHER_PRIVATE_KEY must be set for Sepolia");
+    }
 
     const account = privateKeyToAccount(privateKey as `0x${string}`);
     const walletClient = createWalletClient({
       account,
-      chain: hardhat,
-      transport: http("http://127.0.0.1:8545"),
+      chain: networkConfig.chain,
+      transport: http(networkConfig.rpcUrl),
     });
 
     const hash = await walletClient.writeContract({

@@ -268,16 +268,16 @@ contract DisputeManager {
                 addrBytes := mload(add(evidence, 32))
             }
             address faultyOracle = address(addrBytes);
-            oracleManager.slashOracle(faultyOracle, 0.5 ether);
+            oracleManager.slashOracle(faultyOracle, 0.0001 ether);
         }
     }
 
     function _handleBatcherFault(Dispute storage) internal {
-        bondVault.slashBatcherBond(batcher, 0.1 ether, address(0));
+        bondVault.slashBatcherBond(batcher, 0.0001 ether, address(0));
     }
 
     function _calculateReward(DisputeType) internal pure returns (uint256) {
-        return 0.05 ether;
+        return 0.0001 ether;
     }
 
     function getDisputeStatus(uint256 disputeId) external view returns (DisputeStatus) {

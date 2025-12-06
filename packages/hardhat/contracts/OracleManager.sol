@@ -8,7 +8,7 @@ contract OracleManager {
     using ECDSA for bytes32;
     using MessageHashUtils for bytes32;
 
-    uint256 public constant ORACLE_BOND = 1 ether;
+    uint256 public constant ORACLE_BOND = 0.00001 ether;
     uint256 public constant MIN_ORACLES = 1;
 
     address public owner;

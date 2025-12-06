@@ -7,7 +7,7 @@ import { GenericContractsDeclaration } from "~~/utils/scaffold-eth/contract";
 const deployedContracts = {
   31337: {
     BLANCCore: {
-      address: "0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0",
+      address: "0x70e0bA845a1A0F2DA3359C97E0285013525FFC49",
       abi: [
         {
           inputs: [],
@@ -1008,7 +1008,7 @@ const deployedContracts = {
         },
       ],
       inheritedFunctions: {},
-      deployedOnBlock: 5,
+      deployedOnBlock: 9777901,
     },
     BondVault: {
       address: "0x5FC8d32690cc91D4c39d9d3abcBD16989F875707",
@@ -1928,7 +1928,7 @@ const deployedContracts = {
       deployedOnBlock: 1,
     },
     DisputeManager: {
-      address: "0x0165878A594ca255338adfa4d48449f69242Eb8F",
+      address: "0x99bbA657f2BbC93c02D617f8bA121cB8Fc104Acf",
       abi: [
         {
           inputs: [],
@@ -2448,7 +2448,7 @@ const deployedContracts = {
         },
       ],
       inheritedFunctions: {},
-      deployedOnBlock: 13,
+      deployedOnBlock: 9777905,
     },
     EscrowManager: {
       address: "0xCf7Ed3AccA5a467e9e704C703E8D87F634fB0Fc9",
@@ -2909,7 +2909,7 @@ const deployedContracts = {
       deployedOnBlock: 7,
     },
     OracleManager: {
-      address: "0xDc64a140Aa3E981100a9becA4E685f962f0cF6C9",
+      address: "0x4826533B4897376654Bb4d4AD88B7faFD0C98528",
       abi: [
         {
           inputs: [],
@@ -3381,7 +3381,7 @@ const deployedContracts = {
         },
       ],
       inheritedFunctions: {},
-      deployedOnBlock: 9,
+      deployedOnBlock: 9777903,
     },
     USDCMock: {
       address: "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
@@ -3832,7 +3832,7 @@ const deployedContracts = {
   },
   11155111: {
     BLANCCore: {
-      address: "0x4042c7f67e5Bc6463149B8f1369ADE77Fcf0EfF6",
+      address: "0xB17dfEDD154DaDcC4BEa5a0C3Cb7C306Bc9BEdF7",
       abi: [
         {
           inputs: [],
@@ -4833,7 +4833,7 @@ const deployedContracts = {
         },
       ],
       inheritedFunctions: {},
-      deployedOnBlock: 9777128,
+      deployedOnBlock: 9779954,
     },
     BondVault: {
       address: "0xf6FaeC97FbFe37a2A4A063bC811c0C00D5993067",
@@ -5753,7 +5753,7 @@ const deployedContracts = {
       deployedOnBlock: 9777126,
     },
     DisputeManager: {
-      address: "0x7FF1D5e43c7902EeD9049DF65450c623Ab61db03",
+      address: "0x540228a1624bA3B584f69036fD4bcD8eD19FB359",
       abi: [
         {
           inputs: [],
@@ -6273,7 +6273,7 @@ const deployedContracts = {
         },
       ],
       inheritedFunctions: {},
-      deployedOnBlock: 9777132,
+      deployedOnBlock: 9778128,
     },
     EscrowManager: {
       address: "0xd0d9b98D645c87260bb463145fcfA85f092b35ae",
@@ -6734,7 +6734,7 @@ const deployedContracts = {
       deployedOnBlock: 9777129,
     },
     OracleManager: {
-      address: "0x899FCB5142c267406BF930CD37d21eA2466370Cd",
+      address: "0xC12c88d5b20f633517c9C76ea4d3086b223d8a4e",
       abi: [
         {
           inputs: [],
@@ -7206,7 +7206,7 @@ const deployedContracts = {
         },
       ],
       inheritedFunctions: {},
-      deployedOnBlock: 9777130,
+      deployedOnBlock: 9777651,
     },
     USDCMock: {
       address: "0x57f50bbc69E4680D080BC12F4614670d45509203",

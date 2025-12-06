@@ -19,11 +19,11 @@ contract BLANCCore {
 
     enum Phase { Commit, Reveal, Published, Challenge, Disputed, RecomputeRequired, Finalized }
 
-    uint32 public constant EPOCH_LENGTH_BLOCKS = 20;
-    uint32 public constant REVEAL_LENGTH_BLOCKS = 8;
+    uint32 public constant EPOCH_LENGTH_BLOCKS = 7;
+    uint32 public constant REVEAL_LENGTH_BLOCKS = 7;
     uint32 public constant REORG_BUFFER = 2;
-    uint32 public constant CHALLENGE_WINDOW_BLOCKS = 24;
-    uint256 public constant DISPUTE_BOND = 0.1 ether;
+    uint32 public constant CHALLENGE_WINDOW_BLOCKS = 2;
+    uint256 public constant DISPUTE_BOND = 0.0000000001 ether;
     uint256 public constant MAX_DISPUTES_PER_EPOCH = 5;
 
     address public owner;

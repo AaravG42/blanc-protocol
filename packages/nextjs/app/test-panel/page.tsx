@@ -1,12 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import type { NextPage } from "next";
 import { useAccount } from "wagmi";
 import { Address } from "@scaffold-ui/components";
 import { useScaffoldReadContract, useScaffoldWriteContract, useScaffoldEventHistory } from "~~/hooks/scaffold-eth";
 import { useDeployedContractInfo } from "~~/hooks/scaffold-eth";
-import { useNetworkAwareStorage, clearBlancStorage } from "~~/hooks/useNetworkAwareStorage";
+import { useBlancOrders } from "~~/hooks/useBlancOrders";
+import { clearBlancStorage } from "~~/hooks/useNetworkAwareStorage";
 import { keccak256, encodePacked, toHex } from "viem";
 
 const phaseNames = ["Commit", "Reveal", "Published", "Challenge", "Disputed", "RecomputeRequired", "Finalized"];
@@ -36,23 +37,38 @@ const TestPanel: NextPage = () => {
   const [commitAmount, setCommitAmount] = useState("100");
   const [commitPrice, setCommitPrice] = useState("1.0");
   const [oraclePrice, setOraclePrice] = useState("1.0");
-  const [storedOrders, setStoredOrders, clearStoredOrders] = useNetworkAwareStorage<StoredOrder[]>("blancOrders", []);
+  const [selectedEpoch, setSelectedEpoch] = useState<number | null>(null);
+  const { orders, setStoredOrders, commitHashesFromEvents } = useBlancOrders();
 
   const { data: currentEpoch } = useScaffoldReadContract({
     contractName: "BLANCCore",
     functionName: "currentEpoch",
   });
 
+  const viewEpoch = selectedEpoch ?? currentEpoch ?? 1;
+
+  useEffect(() => {
+    if (currentEpoch && selectedEpoch === null) {
+      setSelectedEpoch(currentEpoch);
+    }
+  }, [currentEpoch, selectedEpoch]);
+
   const { data: currentPhase } = useScaffoldReadContract({
     contractName: "BLANCCore",
     functionName: "currentPhase",
-    args: [currentEpoch ?? 1],
+    args: [viewEpoch],
   });
 
   const { data: epochData } = useScaffoldReadContract({
     contractName: "BLANCCore",
     functionName: "getEpochData",
-    args: [currentEpoch ?? 1],
+    args: [viewEpoch],
+  });
+
+  const { data: viewEpochPhase } = useScaffoldReadContract({
+    contractName: "BLANCCore",
+    functionName: "currentPhase",
+    args: [viewEpoch],
   });
 
   const { data: commitEndBlock } = useScaffoldReadContract({
@@ -73,15 +89,39 @@ const TestPanel: NextPage = () => {
   const { data: commitEvents } = useScaffoldEventHistory({
     contractName: "BLANCCore",
     eventName: "OrderCommitted",
-    fromBlock: 0n,
-    filters: { epochId: currentEpoch ?? 1 },
+    fromBlock: epochStartBlock ? BigInt(epochStartBlock) - 2n : undefined,
+    filters: { epochId: viewEpoch },
   });
 
   const { data: revealEvents } = useScaffoldEventHistory({
     contractName: "BLANCCore",
     eventName: "OrderRevealed",
-    fromBlock: 0n,
-    filters: { epochId: currentEpoch ?? 1 },
+    fromBlock: epochStartBlock ? BigInt(epochStartBlock) - 2n : undefined,
+    filters: { epochId: viewEpoch },
+  });
+
+  const { data: allCommitEvents } = useScaffoldEventHistory({
+    contractName: "BLANCCore",
+    eventName: "OrderCommitted",
+  });
+
+  const { data: allRevealEvents } = useScaffoldEventHistory({
+    contractName: "BLANCCore",
+    eventName: "OrderRevealed",
+  });
+
+  const { data: commitHash } = useScaffoldReadContract({
+    contractName: "BLANCCore",
+    functionName: "commits",
+    args: address ? [viewEpoch, address] : undefined,
+    enabled: !!address,
+  });
+
+  const { data: revealedOrder } = useScaffoldReadContract({
+    contractName: "BLANCCore",
+    functionName: "getRevealedOrder",
+    args: address ? [viewEpoch, address] : undefined,
+    enabled: !!address,
   });
 
   const { data: daoTokenInfo } = useDeployedContractInfo({ contractName: "DAOToken" });
@@ -204,7 +244,7 @@ const TestPanel: NextPage = () => {
         timestamp: Date.now(),
       };
 
-      const updatedOrders = [...storedOrders, newOrder];
+      const updatedOrders = [...orders, newOrder];
       setStoredOrders(updatedOrders);
     } catch (error) {
       console.error("Commit failed:", error);
@@ -212,8 +252,11 @@ const TestPanel: NextPage = () => {
   };
 
   const handleReveal = async (index: number) => {
-    const order = storedOrders[index];
-    if (!order || order.revealed) return;
+    const unrevealedOrders = orders.filter(
+      (o) => !o.revealed && o.order.maker.toLowerCase() === address?.toLowerCase() && Number(o.order.epoch) === viewEpoch
+    );
+    const order = unrevealedOrders[index];
+    if (!order || order.revealed || !order.salt) return;
 
     try {
       const orderTuple = {
@@ -232,9 +275,14 @@ const TestPanel: NextPage = () => {
         args: [Number(order.order.epoch), orderTuple, order.salt as `0x${string}`],
       });
 
-      const updatedOrders = [...storedOrders];
-      updatedOrders[index].revealed = true;
-      setStoredOrders(updatedOrders);
+      const globalIndex = orders.findIndex(
+        (o) => o.commitHash === order.commitHash && !o.revealed
+      );
+      if (globalIndex >= 0) {
+        const updatedOrders = [...orders];
+        updatedOrders[globalIndex].revealed = true;
+        setStoredOrders(updatedOrders);
+      }
     } catch (error) {
       console.error("Reveal failed:", error);
     }
@@ -253,12 +301,25 @@ const TestPanel: NextPage = () => {
   };
 
   const handleResetEpoch = async () => {
+    if (!confirm("Reset epoch start? This will clear all commits for the current epoch.")) {
+      return;
+    }
     try {
-      await writeBLANCCore({ functionName: "resetEpochStart" });
-      clearStoredOrders();
+      const tx = await writeBLANCCore({ functionName: "resetEpochStart" });
+      await tx.wait();
+      alert("✅ Epoch reset successfully!");
       window.location.reload();
-    } catch (error) {
+    } catch (error: any) {
       console.error("Reset failed:", error);
+      let errorMsg = "Failed to reset epoch.";
+      if (error.message?.includes("Epoch already has settlement")) {
+        errorMsg = "❌ Cannot reset: Epoch already has a settlement published.";
+      } else if (error.message?.includes("Epoch already finalized")) {
+        errorMsg = "❌ Cannot reset: Epoch is already finalized.";
+      } else if (error.message) {
+        errorMsg = `❌ Error: ${error.message}`;
+      }
+      alert(errorMsg);
     }
   };
 
@@ -271,7 +332,10 @@ const TestPanel: NextPage = () => {
     }
   };
 
-  const unrevealed = storedOrders.filter(o => !o.revealed && o.order.maker.toLowerCase() === address?.toLowerCase());
+  const epochOrders = orders.filter(
+    (o) => Number(o.order.epoch) === viewEpoch && o.order.maker.toLowerCase() === address?.toLowerCase()
+  );
+  const unrevealed = epochOrders.filter((o) => !o.revealed && o.salt);
 
   return (
     <div className="flex flex-col items-center pt-6 px-4">
@@ -284,6 +348,22 @@ const TestPanel: NextPage = () => {
             <div className="text-sm uppercase tracking-wide mb-1 opacity-80">Current Phase</div>
             <div className="text-3xl font-bold">{phaseNames[currentPhase ?? 0]}</div>
             <div className="text-sm opacity-80 mt-2">Epoch {currentEpoch?.toString()}</div>
+            <div className="mt-4 pt-4 border-t border-white/20">
+              <label className="text-xs opacity-80 mb-2 block">View Epoch</label>
+              <input
+                type="number"
+                value={selectedEpoch ?? currentEpoch ?? 1}
+                onChange={(e) => setSelectedEpoch(parseInt(e.target.value) || currentEpoch || 1)}
+                className="input input-sm input-bordered bg-white/20 border-white/40 text-white w-24"
+                min={1}
+              />
+              <button
+                className="btn btn-sm btn-ghost ml-2"
+                onClick={() => setSelectedEpoch(currentEpoch ?? 1)}
+              >
+                Current
+              </button>
+            </div>
           </div>
 
           <div className="bg-base-200 rounded-2xl p-6">
@@ -297,11 +377,25 @@ const TestPanel: NextPage = () => {
           </div>
 
           <div className="bg-base-200 rounded-2xl p-6">
-            <div className="text-sm text-base-content/60 mb-2">Settlement Status</div>
+            <div className="text-sm text-base-content/60 mb-2">Settlement Status (Epoch {viewEpoch})</div>
             <div className="text-sm space-y-1">
               <div>Commits: <span className="font-bold">{commitEvents?.length ?? 0}</span></div>
               <div>Reveals: <span className="font-bold">{revealEvents?.length ?? 0}</span></div>
-              <div>Merkle Root: <span className="font-mono text-xs">{epochData?.[0]?.slice(0, 12) || "None"}...</span></div>
+              {address && commitHash && commitHash !== "0x0000000000000000000000000000000000000000000000000000000000000000" && (
+                <div className="text-xs mt-2 pt-2 border-t">
+                  <div>Your Commit:</div>
+                  <div className="font-mono break-all">{commitHash}</div>
+                </div>
+              )}
+              {address && revealedOrder && revealedOrder.maker !== "0x0000000000000000000000000000000000000000" && (
+                <div className="text-xs mt-2 pt-2 border-t">
+                  <div>Your Revealed Order:</div>
+                  <div className="font-mono">
+                    {revealedOrder.isBuy ? "BUY" : "SELL"} {Number(revealedOrder.amount) / (revealedOrder.isBuy ? 1e6 : 1e18)}
+                  </div>
+                </div>
+              )}
+              <div className="mt-2 pt-2 border-t">Merkle Root: <span className="font-mono text-xs">{epochData?.[0]?.slice(0, 12) || "None"}...</span></div>
               <div>Finalized: <span className={epochData?.[5] ? "text-green-500 font-bold" : ""}>{epochData?.[5] ? "Yes" : "No"}</span></div>
             </div>
           </div>
@@ -431,9 +525,10 @@ const TestPanel: NextPage = () => {
           <div className="bg-yellow-900/20 border border-yellow-500/30 rounded-2xl p-6 mb-6">
             <h3 className="font-semibold mb-4 text-yellow-400">Reveal Orders (Phase: Reveal)</h3>
             <div className="space-y-2">
-              {unrevealed.map((order, i) => {
-                const globalIndex = storedOrders.findIndex(o => o.commitHash === order.commitHash);
-                return (
+              {unrevealed.length === 0 ? (
+                <p className="text-base-content/60 text-center py-4">No unrevealed orders for epoch {viewEpoch}</p>
+              ) : (
+                unrevealed.map((order, i) => (
                   <div key={i} className="flex justify-between items-center bg-base-300 rounded-xl p-3">
                     <div>
                       <span className={order.order.isBuy ? "text-green-500" : "text-red-500"}>
@@ -448,13 +543,18 @@ const TestPanel: NextPage = () => {
                       <span className="ml-2 text-base-content/60">
                         @ {(Number(order.order.priceLimit) / 1e6).toFixed(4)}
                       </span>
+                      {order.commitHash && (
+                        <div className="text-xs font-mono text-base-content/40 mt-1 break-all">
+                          Commit: {order.commitHash.slice(0, 16)}...
+                        </div>
+                      )}
                     </div>
-                    <button className="btn btn-sm btn-warning" onClick={() => handleReveal(globalIndex)}>
+                    <button className="btn btn-sm btn-warning" onClick={() => handleReveal(i)}>
                       Reveal
                     </button>
                   </div>
-                );
-              })}
+                ))
+              )}
             </div>
           </div>
         )}
@@ -508,32 +608,107 @@ const TestPanel: NextPage = () => {
         )}
 
         <div className="bg-base-200 rounded-2xl p-6 mb-6">
-          <h3 className="font-semibold mb-4">Order Events</h3>
+          <h3 className="font-semibold mb-4">Order Events (Epoch {viewEpoch})</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <h4 className="text-sm text-base-content/60 mb-2">Commits ({commitEvents?.length ?? 0})</h4>
               <div className="space-y-1 max-h-40 overflow-y-auto">
-                {commitEvents?.map((e, i) => (
-                  <div key={i} className="text-xs bg-base-300 rounded p-2">
-                    <Address address={e.args.maker} />
-                  </div>
-                ))}
+                {commitEvents && commitEvents.length > 0 ? (
+                  commitEvents.map((e, i) => (
+                    <div key={i} className="text-xs bg-base-300 rounded p-2">
+                      <div className="flex justify-between items-start">
+                        <Address address={e.args.maker} />
+                        {address && e.args.maker?.toLowerCase() === address.toLowerCase() && (
+                          <span className="text-green-500 text-xs">You</span>
+                        )}
+                      </div>
+                      {e.args.commitHash && (
+                        <div className="font-mono text-xs mt-1 break-all text-base-content/60">
+                          {e.args.commitHash}
+                        </div>
+                      )}
+                    </div>
+                  ))
+                ) : (
+                  <p className="text-xs text-base-content/60">No commits for this epoch</p>
+                )}
               </div>
             </div>
             <div>
               <h4 className="text-sm text-base-content/60 mb-2">Reveals ({revealEvents?.length ?? 0})</h4>
               <div className="space-y-1 max-h-40 overflow-y-auto">
-                {revealEvents?.map((e, i) => (
-                  <div key={i} className="text-xs bg-base-300 rounded p-2">
-                    <div className="flex justify-between">
-                      <Address address={e.args.maker} />
-                      <span className={e.args.order?.isBuy ? "text-green-500" : "text-red-500"}>
-                        {e.args.order?.isBuy ? "BUY" : "SELL"}
-                      </span>
+                {revealEvents && revealEvents.length > 0 ? (
+                  revealEvents.map((e, i) => (
+                    <div key={i} className="text-xs bg-base-300 rounded p-2">
+                      <div className="flex justify-between items-start">
+                        <Address address={e.args.maker} />
+                        <span className={e.args.order?.isBuy ? "text-green-500" : "text-red-500"}>
+                          {e.args.order?.isBuy ? "BUY" : "SELL"}
+                        </span>
+                      </div>
+                      {e.args.order && (
+                        <div className="text-xs mt-1 text-base-content/60">
+                          {e.args.order.isBuy
+                            ? `${Number(e.args.order.amount) / 1e6} USDC`
+                            : `${Number(e.args.order.amount) / 1e18} DAO`}
+                          @ {Number(e.args.order.priceLimit) / 1e6}
+                        </div>
+                      )}
                     </div>
-                  </div>
-                ))}
+                  ))
+                ) : (
+                  <p className="text-xs text-base-content/60">No reveals for this epoch</p>
+                )}
               </div>
+            </div>
+          </div>
+          <div className="mt-4 pt-4 border-t">
+            <h4 className="text-sm text-base-content/60 mb-2">All Your Orders (All Epochs)</h4>
+            <div className="space-y-2 max-h-60 overflow-y-auto">
+              {orders.filter((o) => o.order.maker.toLowerCase() === address?.toLowerCase()).length > 0 ? (
+                orders
+                  .filter((o) => o.order.maker.toLowerCase() === address?.toLowerCase())
+                  .map((order, i) => (
+                    <div key={i} className="text-xs bg-base-300 rounded p-2">
+                      <div className="flex justify-between">
+                        <span>
+                          Epoch {order.order.epoch} -{" "}
+                          {order.order.amount !== "0" && order.order.amount ? (
+                            <>
+                              {order.order.isBuy ? "BUY" : "SELL"}{" "}
+                              {order.order.isBuy
+                                ? `${Number(order.order.amount) / 1e6} USDC`
+                                : `${Number(order.order.amount) / 1e18} DAO`}
+                            </>
+                          ) : (
+                            <span className="text-base-content/60">Commit Only (no details)</span>
+                          )}
+                        </span>
+                        <span className={order.revealed ? "text-green-500" : order.salt ? "text-yellow-500" : "text-orange-500"}>
+                          {order.revealed ? "✓ Revealed" : order.salt ? "⏳ Can Reveal" : "⚠️ No Salt"}
+                        </span>
+                      </div>
+                      {order.commitHash && (
+                        <div className="font-mono text-xs mt-1 break-all text-base-content/60">
+                          Commit: {order.commitHash}
+                        </div>
+                      )}
+                      {!order.salt && !order.revealed && (
+                        <div className="text-xs mt-1 text-orange-500 space-y-1">
+                          <div>⚠️ Cannot reveal: Salt not available.</div>
+                          <div className="text-orange-400">
+                            If you committed via script, use: <code className="bg-base-200 px-1 rounded">yarn exec tsx scripts/orderbook_sim.ts --action reveal --epoch {order.order.epoch} --maker X</code>
+                          </div>
+                          <div className="text-orange-400">
+                            Or manually add salt to browser localStorage to reveal via UI.
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  ))
+              ) : (
+                <p className="text-xs text-base-content/60">No orders found. Connect your wallet to see your orders.</p>
+              )}
             </div>
           </div>
         </div>

@@ -6,7 +6,7 @@ import { useAccount } from "wagmi";
 import { keccak256, encodePacked, toHex } from "viem";
 import { useScaffoldReadContract, useScaffoldWriteContract } from "~~/hooks/scaffold-eth";
 import { useDeployedContractInfo } from "~~/hooks/scaffold-eth";
-import { useNetworkAwareStorage } from "~~/hooks/useNetworkAwareStorage";
+import { useBlancOrders } from "~~/hooks/useBlancOrders";
 
 interface StoredOrder {
   order: {
@@ -31,7 +31,7 @@ const CommitPage: NextPage = () => {
   const [side, setSide] = useState<"BUY" | "SELL">("BUY");
   const [amount, setAmount] = useState("");
   const [priceLimit, setPriceLimit] = useState("");
-  const [storedOrders, setStoredOrders] = useNetworkAwareStorage<StoredOrder[]>("blancOrders", []);
+  const { orders, setStoredOrders } = useBlancOrders();
 
   const { data: currentEpoch } = useScaffoldReadContract({
     contractName: "BLANCCore",
@@ -122,7 +122,7 @@ const CommitPage: NextPage = () => {
         timestamp: Date.now(),
       };
 
-      const updatedOrders = [...storedOrders, newOrder];
+      const updatedOrders = [...orders, newOrder];
       setStoredOrders(updatedOrders);
 
       setAmount("");
@@ -206,12 +206,12 @@ const CommitPage: NextPage = () => {
           </button>
         </div>
 
-        {storedOrders.length > 0 && (
+        {orders.filter((o) => !o.revealed && o.order.maker.toLowerCase() === address?.toLowerCase()).length > 0 && (
           <div className="bg-base-200 rounded-2xl p-6">
             <h3 className="text-lg font-semibold mb-4">Your Pending Orders</h3>
             <div className="space-y-3">
-              {storedOrders
-                .filter((o) => !o.revealed)
+              {orders
+                .filter((o) => !o.revealed && o.order.maker.toLowerCase() === address?.toLowerCase())
                 .map((order, i) => (
                   <div key={i} className="bg-base-300 rounded-xl p-4">
                     <div className="flex justify-between items-center">

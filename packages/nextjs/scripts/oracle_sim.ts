@@ -1,18 +1,10 @@
 import { createPublicClient, createWalletClient, http } from "viem";
-import { hardhat } from "viem/chains";
+import { hardhat, sepolia } from "viem/chains";
 import { privateKeyToAccount } from "viem/accounts";
 import * as fs from "fs";
 import * as path from "path";
 
-function loadAbi(contractName: string) {
-  const deployedPath = path.join(__dirname, "../../hardhat/deployments/localhost");
-  const deployment = JSON.parse(
-    fs.readFileSync(path.join(deployedPath, `${contractName}.json`), "utf-8")
-  );
-  return deployment.abi;
-}
-
-const oracleManagerAbi = loadAbi("OracleManager");
+const NETWORK = process.env.NETWORK || "localhost";
 
 const HARDHAT_ACCOUNTS = [
   "0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80",
@@ -21,25 +13,66 @@ const HARDHAT_ACCOUNTS = [
   "0x7c852118294e51e653712a81e05800f419141751be58f605c371e15141b007a6",
 ];
 
+function getNetworkConfig() {
+  if (NETWORK === "sepolia") {
+    return {
+      chain: sepolia,
+      rpcUrl: process.env.SEPOLIA_RPC_URL || `https://eth-sepolia.g.alchemy.com/v2/${process.env.ALCHEMY_API_KEY || "cR4WnXePioePZ5fFrnSiR"}`,
+      deploymentPath: path.join(__dirname, "../../hardhat/deployments/sepolia"),
+      getPrivateKey: (index: number) => {
+        const envKeys = [
+          process.env.ORACLE_0_PRIVATE_KEY,
+          process.env.ORACLE_1_PRIVATE_KEY,
+          process.env.ORACLE_2_PRIVATE_KEY,
+          process.env.ORACLE_3_PRIVATE_KEY,
+        ];
+        return envKeys[index] || process.env.DEPLOYER_PRIVATE_KEY || "";
+      },
+    };
+  } else {
+    return {
+      chain: hardhat,
+      rpcUrl: "http://127.0.0.1:8545",
+      deploymentPath: path.join(__dirname, "../../hardhat/deployments/localhost"),
+      getPrivateKey: (index: number) => HARDHAT_ACCOUNTS[index] || HARDHAT_ACCOUNTS[0],
+    };
+  }
+}
+
+function loadAbi(contractName: string, deploymentPath: string) {
+  const deployment = JSON.parse(
+    fs.readFileSync(path.join(deploymentPath, `${contractName}.json`), "utf-8")
+  );
+  return deployment.abi;
+}
+
 async function submitOraclePrice(epochId: number, price: bigint, oracleIndex: number = 0) {
+  const networkConfig = getNetworkConfig();
+  const oracleManagerAbi = loadAbi("OracleManager", networkConfig.deploymentPath);
+
   const publicClient = createPublicClient({
-    chain: hardhat,
-    transport: http("http://127.0.0.1:8545"),
+    chain: networkConfig.chain,
+    transport: http(networkConfig.rpcUrl),
   });
 
-  const deployedPath = path.join(__dirname, "../../hardhat/deployments/localhost");
   const oracleDeployment = JSON.parse(
-    fs.readFileSync(path.join(deployedPath, "OracleManager.json"), "utf-8")
+    fs.readFileSync(path.join(networkConfig.deploymentPath, "OracleManager.json"), "utf-8")
   );
   const oracleAddress = oracleDeployment.address as `0x${string}`;
 
-  const privateKey = HARDHAT_ACCOUNTS[oracleIndex] as `0x${string}`;
+  const privateKeyStr = networkConfig.getPrivateKey(oracleIndex);
+  if (!privateKeyStr) {
+    throw new Error(`No private key found for oracle index ${oracleIndex}. Set ORACLE_${oracleIndex}_PRIVATE_KEY or DEPLOYER_PRIVATE_KEY env var.`);
+  }
+  const privateKey = privateKeyStr as `0x${string}`;
   const account = privateKeyToAccount(privateKey);
 
   console.log(`\n=== Oracle Price Submission ===`);
+  console.log(`Network: ${NETWORK}`);
   console.log(`Oracle: ${account.address}`);
   console.log(`Epoch: ${epochId}`);
   console.log(`Price: ${price}`);
+  console.log(`Contract: ${oracleAddress}`);
 
   const isBonded = await publicClient.readContract({
     address: oracleAddress,
@@ -49,16 +82,28 @@ async function submitOraclePrice(epochId: number, price: bigint, oracleIndex: nu
   });
 
   if (!isBonded) {
-    console.log("Warning: Oracle is not bonded. Transaction may fail.");
+    console.log("⚠️  Warning: Oracle is not bonded. Transaction may fail.");
   }
 
   const walletClient = createWalletClient({
     account,
-    chain: hardhat,
-    transport: http("http://127.0.0.1:8545"),
+    chain: networkConfig.chain,
+    transport: http(networkConfig.rpcUrl),
   });
 
   try {
+    const hasReported = await publicClient.readContract({
+      address: oracleAddress,
+      abi: oracleManagerAbi,
+      functionName: "hasReported",
+      args: [epochId, account.address],
+    });
+
+    if (hasReported) {
+      console.log("ℹ️  Oracle has already reported for this epoch. Skipping...");
+      return;
+    }
+
     const hash = await walletClient.writeContract({
       address: oracleAddress,
       abi: oracleManagerAbi,
@@ -69,7 +114,7 @@ async function submitOraclePrice(epochId: number, price: bigint, oracleIndex: nu
     console.log(`Transaction hash: ${hash}`);
 
     const receipt = await publicClient.waitForTransactionReceipt({ hash });
-    console.log(`Confirmed in block ${receipt.blockNumber}`);
+    console.log(`✅ Confirmed in block ${receipt.blockNumber}`);
 
     const reportCount = await publicClient.readContract({
       address: oracleAddress,
@@ -87,8 +132,12 @@ async function submitOraclePrice(epochId: number, price: bigint, oracleIndex: nu
 
     console.log(`Total reports for epoch: ${reportCount}`);
     console.log(`Current median price: ${medianPrice}`);
-  } catch (error) {
-    console.error("Error submitting oracle report:", error);
+  } catch (error: any) {
+    if (error.message?.includes("Already reported")) {
+      console.log("ℹ️  Oracle has already reported for this epoch.");
+    } else {
+      console.error("❌ Error submitting oracle report:", error.message || error);
+    }
   }
 }
 
@@ -97,7 +146,8 @@ async function submitBulkPrices(epochId: number, prices: bigint[]) {
   console.log(`Epoch: ${epochId}`);
   console.log(`Prices: ${prices.map((p) => p.toString()).join(", ")}`);
 
-  for (let i = 0; i < prices.length && i < HARDHAT_ACCOUNTS.length; i++) {
+  const maxOracles = NETWORK === "sepolia" ? 4 : HARDHAT_ACCOUNTS.length;
+  for (let i = 0; i < prices.length && i < maxOracles; i++) {
     await submitOraclePrice(epochId, prices[i], i);
   }
 }
@@ -133,5 +183,3 @@ if (bulk && prices.length > 0) {
 } else {
   submitOraclePrice(epochId, price, oracleIndex).catch(console.error);
 }
-
-

@@ -39,17 +39,22 @@ const Home: NextPage = () => {
     functionName: "getRevealEndBlock",
   });
 
+  const { data: epochStartBlock } = useScaffoldReadContract({
+    contractName: "BLANCCore",
+    functionName: "epochStartBlock",
+  });
+
   const { data: commitEvents } = useScaffoldEventHistory({
     contractName: "BLANCCore",
     eventName: "OrderCommitted",
-    fromBlock: 0n,
+    fromBlock: epochStartBlock ? BigInt(epochStartBlock) - 2n : undefined,
     filters: { epochId: currentEpoch ?? 1 },
   });
 
   const { data: revealEvents } = useScaffoldEventHistory({
     contractName: "BLANCCore",
     eventName: "OrderRevealed",
-    fromBlock: 0n,
+    fromBlock: epochStartBlock ? BigInt(epochStartBlock) - 2n : undefined,
     filters: { epochId: currentEpoch ?? 1 },
   });
 
@@ -66,12 +71,25 @@ const Home: NextPage = () => {
       return;
     }
     try {
-      await writeBLANCCore({
+      const tx = await writeBLANCCore({
         functionName: "resetEpochStart",
       });
+      await tx.wait();
       clearBlancStorage();
-    } catch (error) {
+      alert("✅ Epoch reset successfully!");
+    } catch (error: any) {
       console.error("Failed to reset epoch:", error);
+      let errorMsg = "Failed to reset epoch.";
+      if (error.message?.includes("Epoch already has settlement")) {
+        errorMsg = "❌ Cannot reset: Epoch already has a settlement published. You must wait for next epoch or invalidate the settlement first.";
+      } else if (error.message?.includes("Epoch already finalized")) {
+        errorMsg = "❌ Cannot reset: Epoch is already finalized.";
+      } else if (error.message?.includes("Not owner")) {
+        errorMsg = "❌ Cannot reset: Only owner can reset epoch.";
+      } else if (error.message) {
+        errorMsg = `❌ Error: ${error.message}`;
+      }
+      alert(errorMsg);
     }
   };
 

@@ -1,55 +1,55 @@
 {
   "epochId": 1,
   "clearingPrice": "1000000",
-  "merkleRoot": "0x54fccd94ef882ef48b54d3f6b241737c09da4cb7469825b31ef3efe215528cca",
-  "entropyBlock": "75",
+  "merkleRoot": "0x7fdd7c30f1ec8736f11f03fa6f2511d72b8ad3c031e0ab8033a31b74b8a28fc4",
+  "entropyBlock": "9779970",
   "allocations": [
     {
-      "maker": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+      "maker": "0x0203A75243dfB871c562D69333EF848615A9eEA7",
       "isBuy": false,
-      "tokenIn": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
-      "tokenOut": "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
+      "tokenIn": "0x086588755882b2bc7B3635b7cEc3fde56AF5BAcB",
+      "tokenOut": "0x57f50bbc69E4680D080BC12F4614670d45509203",
+      "filledAmount": "1000000000",
+      "clearingPrice": "1000000",
+      "leaf": "0xaeb57691c19b2152f264e90ebc0e642f0f3d6d26c572d1ce572746ceb4116636",
+      "proof": [
+        "0xc401219e61d93f40cb47a11c87a1a7e47170e6d0e3a7bfe130cd4da67c389b9b"
+      ]
+    },
+    {
+      "maker": "0x6694091c260be7317B4AB212668a1F5dc285408f",
+      "isBuy": false,
+      "tokenIn": "0x086588755882b2bc7B3635b7cEc3fde56AF5BAcB",
+      "tokenOut": "0x57f50bbc69E4680D080BC12F4614670d45509203",
       "filledAmount": "500000000",
       "clearingPrice": "1000000",
-      "leaf": "0x9c2a1a8b60468267c54451271f764b76dc9c19a778f5f5651f825007df9d7d73",
+      "leaf": "0xc401219e61d93f40cb47a11c87a1a7e47170e6d0e3a7bfe130cd4da67c389b9b",
       "proof": [
-        "0xb74e894ff0a7fccd8a1db564617685756c3a7ce384b9dc6fa9e5444c9f7168df"
+        "0xaeb57691c19b2152f264e90ebc0e642f0f3d6d26c572d1ce572746ceb4116636"
       ]
     },
     {
-      "maker": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
-      "isBuy": false,
-      "tokenIn": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
-      "tokenOut": "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
-      "filledAmount": "500000000",
-      "clearingPrice": "1000000",
-      "leaf": "0xb74e894ff0a7fccd8a1db564617685756c3a7ce384b9dc6fa9e5444c9f7168df",
-      "proof": [
-        "0x9c2a1a8b60468267c54451271f764b76dc9c19a778f5f5651f825007df9d7d73"
-      ]
-    },
-    {
-      "maker": "0x90F79bf6EB2c4f870365E785982E1f101E93b906",
+      "maker": "0xfD0DE5D2b384Ee20C8a0BB7925aE9A7797e2907E",
       "isBuy": true,
-      "tokenIn": "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
-      "tokenOut": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
-      "filledAmount": "600000000000000000000",
+      "tokenIn": "0x57f50bbc69E4680D080BC12F4614670d45509203",
+      "tokenOut": "0x086588755882b2bc7B3635b7cEc3fde56AF5BAcB",
+      "filledAmount": "1400000000000000000000",
       "clearingPrice": "1000000",
-      "leaf": "0xd45b5d3f6ea4fe2c8876d9113e08f8401973ebbbe28c4808469cc97185de7cdc",
+      "leaf": "0xb27b7157ed0202d4824daacd2e638fbb2da7ed2a7b2af6f80da99c28452b6a14",
       "proof": [
-        "0x6de5bd2b9c9f990e232ff1f8006fc559ab5487b6998c4be1bf1e6f19d6d3c823"
+        "0xd2ea7aa8792528e4d343acefd3a788705050e8ff256d182e22b88fe79bfbc507"
       ]
     },
     {
-      "maker": "0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65",
+      "maker": "0x1F7e49885121bda45678A74c963ee624d29d9bb1",
       "isBuy": true,
-      "tokenIn": "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
-      "tokenOut": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
-      "filledAmount": "400000000000000000000",
+      "tokenIn": "0x57f50bbc69E4680D080BC12F4614670d45509203",
+      "tokenOut": "0x086588755882b2bc7B3635b7cEc3fde56AF5BAcB",
+      "filledAmount": "100000000000000000000",
       "clearingPrice": "1000000",
-      "leaf": "0x6de5bd2b9c9f990e232ff1f8006fc559ab5487b6998c4be1bf1e6f19d6d3c823",
+      "leaf": "0xd2ea7aa8792528e4d343acefd3a788705050e8ff256d182e22b88fe79bfbc507",
       "proof": [
-        "0xd45b5d3f6ea4fe2c8876d9113e08f8401973ebbbe28c4808469cc97185de7cdc"
+        "0xb27b7157ed0202d4824daacd2e638fbb2da7ed2a7b2af6f80da99c28452b6a14"
       ]
     }
   ]

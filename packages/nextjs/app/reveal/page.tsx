@@ -4,7 +4,7 @@ import { useState } from "react";
 import type { NextPage } from "next";
 import { useAccount } from "wagmi";
 import { useScaffoldReadContract, useScaffoldWriteContract } from "~~/hooks/scaffold-eth";
-import { useNetworkAwareStorage } from "~~/hooks/useNetworkAwareStorage";
+import { useBlancOrders } from "~~/hooks/useBlancOrders";
 
 interface StoredOrder {
   order: {
@@ -25,7 +25,7 @@ interface StoredOrder {
 
 const RevealPage: NextPage = () => {
   const { address } = useAccount();
-  const [storedOrders, setStoredOrders] = useNetworkAwareStorage<StoredOrder[]>("blancOrders", []);
+  const { orders, setStoredOrders } = useBlancOrders();
   const [revealing, setRevealing] = useState<number | null>(null);
 
   const { data: currentEpoch } = useScaffoldReadContract({
@@ -42,8 +42,11 @@ const RevealPage: NextPage = () => {
   const { writeContractAsync } = useScaffoldWriteContract({ contractName: "BLANCCore" });
 
   const handleReveal = async (index: number) => {
-    const order = storedOrders[index];
-    if (!order || order.revealed) return;
+    const unrevealedOrders = orders.filter(
+      (o) => !o.revealed && o.order.maker.toLowerCase() === address?.toLowerCase()
+    );
+    const order = unrevealedOrders[index];
+    if (!order || order.revealed || !order.salt) return;
 
     setRevealing(index);
 
@@ -64,9 +67,14 @@ const RevealPage: NextPage = () => {
         args: [Number(order.order.epoch), orderTuple, order.salt as `0x${string}`],
       });
 
-      const updatedOrders = [...storedOrders];
-      updatedOrders[index].revealed = true;
-      setStoredOrders(updatedOrders);
+      const globalIndex = orders.findIndex(
+        (o) => o.commitHash === order.commitHash && !o.revealed
+      );
+      if (globalIndex >= 0) {
+        const updatedOrders = [...orders];
+        updatedOrders[globalIndex].revealed = true;
+        setStoredOrders(updatedOrders);
+      }
     } catch (error) {
       console.error("Reveal failed:", error);
     } finally {
@@ -75,10 +83,10 @@ const RevealPage: NextPage = () => {
   };
 
   const isRevealPhase = currentPhase === 1;
-  const unrevealed = storedOrders.filter(
-    (o) => !o.revealed && o.order.maker.toLowerCase() === address?.toLowerCase()
+  const unrevealed = orders.filter(
+    (o) => !o.revealed && o.order.maker.toLowerCase() === address?.toLowerCase() && o.salt
   );
-  const revealed = storedOrders.filter(
+  const revealed = orders.filter(
     (o) => o.revealed && o.order.maker.toLowerCase() === address?.toLowerCase()
   );
 
@@ -104,9 +112,6 @@ const RevealPage: NextPage = () => {
           ) : (
             <div className="space-y-4">
               {unrevealed.map((order, i) => {
-                const globalIndex = storedOrders.findIndex(
-                  (o) => o.commitHash === order.commitHash && !o.revealed
-                );
                 return (
                   <div key={i} className="bg-base-300 rounded-xl p-4">
                     <div className="flex justify-between items-start mb-3">
@@ -121,11 +126,11 @@ const RevealPage: NextPage = () => {
                         <span className="ml-2 text-base-content/60">Epoch {order.order.epoch}</span>
                       </div>
                       <button
-                        className={`btn btn-sm ${revealing === globalIndex ? "loading" : "btn-primary"}`}
-                        onClick={() => handleReveal(globalIndex)}
-                        disabled={!isRevealPhase || revealing !== null}
+                        className={`btn btn-sm ${revealing === i ? "loading" : "btn-primary"}`}
+                        onClick={() => handleReveal(i)}
+                        disabled={!isRevealPhase || revealing !== null || !order.salt}
                       >
-                        {revealing === globalIndex ? "Revealing..." : "Reveal"}
+                        {revealing === i ? "Revealing..." : "Reveal"}
                       </button>
                     </div>
 
